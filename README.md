@@ -119,6 +119,13 @@ Creating a business (above) prints them; the password is shown once.
 
 Over HTTPS keep `SECURE_COOKIES=true`; `false` is for local HTTP only.
 
+A forgotten password is reset by whoever runs the server. It also signs that person out
+everywhere:
+
+```bash
+docker compose -f infra/docker-compose.yml exec backend python -m backend.tenants.set_password --email owner@example.com
+```
+
 ## Tests
 
 Install the packages, then download the embedding model once (about 490 MB):
@@ -184,6 +191,9 @@ Latest full run, 2026-12-28, `uv run python evals/run.py --subset full --backup`
 | Answer accuracy | 59/60 (98.3%) |
 | Citation correctness | 59/60 (98.3%) |
 | Hallucinations | 0/60 |
+
+The Groq backup model (`qwen/qwen3.8-27b`) answered all 12 questions of the small set correctly,
+with 12 correct citations and no hallucinations, the same day.
 
 Read these numbers with their limits:
 

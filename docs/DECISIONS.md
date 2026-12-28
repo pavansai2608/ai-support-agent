@@ -148,6 +148,12 @@ Free daily limits are counted per model, and both first choices ran out on 2026-
 provider, `gemini-3.1-flash-lite`, keeps the chat answering. It is not the main choice because
 Google lists it for shutdown no earlier than 2027-05-07. `GEMINI_BACKUP_MODEL=` turns it off.
 
+## A second Groq model before the second Gemini one
+Groq counts its daily limit per model, so `qwen/qwen3.8-27b` still has requests when the two main
+Groq models have none, and Groq refuses quickly where an overloaded Gemini can hang until the
+timeout. Groq lists it as a preview model that may be withdrawn at short notice, so it is only a
+backup. `GROQ_BACKUP_MODEL=` turns it off.
+
 ## The eval judge is one fixed model
 The judge is `gemini-3.1-flash-lite`, set in `evals/run.py`, not in the app's settings, so that
 runs are graded alike whatever model answers. `--backup` answers with that same model, which then

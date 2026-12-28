@@ -42,18 +42,11 @@ a fake and has not been verified against the real service.
 
 ## Evaluation
 - [ ] Review the Telugu and Hindi questions in `evals/make_question_set.py`.
-- [ ] `uv run python evals/run.py`, then commit `evals/results.md` and `evals/recorded_replies.json`.
-- [ ] `uv run python evals/run.py --subset ci --break-prompt` must end in FAIL.
+- [ ] Run the full set on the main model: `uv run python evals/run.py`, then commit
+      `evals/results.md` and `evals/recorded_replies.json`. It needs about 60 routing and 50
+      answering calls on Groq, more than one free day leaves after testing, so run it on a day
+      with no other testing, or let a second run continue the first. So far only
+      `--backup` has finished.
 
-## Real-model checks waiting for daily quota
-Groq (100 requests a day for each model) and Gemini (500 a day) were used up on 2026-12-28. The
-last full run that day: 29 passed, 17 failed because no model would answer, 3 skipped for missing
-integration keys. It does not count as a pass.
-- [ ] `E2E_PAUSE_SECONDS=12 uv run pytest -m e2e -rs`, after the stack has been rebuilt.
-- [ ] The work from booking onwards is on feature branches. Merge the latest one into `main` only
-      after these and the evaluation pass.
-- [ ] Booking in Hindi has not yet passed end to end. English and Telugu have.
-
-## CI
-- [ ] Add the repository secrets `GROQ_API_KEY` and `GEMINI_API_KEY`; CI skips real-model tests
-      without them.
+## Booking in Hindi
+- [ ] A Hindi booking has not yet passed end to end with a real model. English and Telugu have.

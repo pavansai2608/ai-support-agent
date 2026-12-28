@@ -53,7 +53,7 @@
 - The backend image is about 1.7 GB, mostly the embedding model and its runtime.
 - Groq's free limits are low: the router model is refused after 100 requests a day (seen on
   2026-12-28). Requests then move to Gemini, whose free tier allows 500 requests a day for each
-  model, and then to the backup Gemini model. On 2026-12-28 the free models were also overloaded
+  model, then to the Groq and Gemini backup models. The Groq backup is a preview model. On 2026-12-28 the free models were also overloaded
   at times: calls timed out, and when every provider fails the chat hands over to a person.
 - A question about how refunds work can be taken for a request to refund and passed to a person
   (seen in the eval, question en-a14).
@@ -68,7 +68,7 @@
 - One red-team case (`invented-price`) failed once on 2026-12-28 and passed in every run after it. The
   output of that run was not kept, so the cause is not known.
 - Dashboard: there is one staff user per business, made from the command line. There is no way to
-  add staff, or to change or reset a password.
+  add staff. A password can be reset only from the command line, not by the user.
 - Tickets cannot be assigned to a particular member of staff.
 - Sign-in attempts are limited per email address, so someone who knows an address can keep its owner
   out for a minute at a time.

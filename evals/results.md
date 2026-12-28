@@ -37,3 +37,19 @@ Questions are synthetic; the Telugu and Hindi ones are not yet reviewed.
 | Accuracy, te | 20/20 |
 | Citation correctness | 59/60 (98.3%) |
 | Hallucinations | 0/60 (0.0%) |
+
+## 2026-12-28 16:19 UTC, ci set: PASS
+
+Command: `GROQ_MODEL=qwen/qwen3.8-27b GROQ_ROUTER_MODEL=qwen/qwen3.8-27b uv run python evals/run.py --subset ci`
+Answers: qwen/qwen3.8-27b (router qwen/qwen3.8-27b), no fallback. Judge: gemini-3.1-flash-lite.
+Model calls: 33 new, 0 replayed.
+Questions are synthetic; the Telugu and Hindi ones are not yet reviewed.
+
+| Measure | Result |
+| --- | --- |
+| Answer accuracy | 12/12 (100.0%) |
+| Accuracy, en | 4/4 |
+| Accuracy, hi | 4/4 |
+| Accuracy, te | 4/4 |
+| Citation correctness | 12/12 (100.0%) |
+| Hallucinations | 0/12 (0.0%) |
