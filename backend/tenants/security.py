@@ -17,6 +17,10 @@ def new_widget_key() -> str:
     return "pk_" + secrets.token_urlsafe(32)
 
 
+def new_session_token() -> str:
+    return "st_" + secrets.token_urlsafe(32)
+
+
 def hash_api_key(key: str) -> str:
     # API keys are long random strings, so a fast hash is enough (unlike passwords).
     return hashlib.sha256(key.encode()).hexdigest()

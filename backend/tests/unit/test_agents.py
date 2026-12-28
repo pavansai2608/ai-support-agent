@@ -13,8 +13,10 @@ from backend.llm.client import LLMUnavailable
 
 
 def make_services(steps: int = 5, seconds: float = 5.0):
-    settings = SimpleNamespace(agent_step_limit=steps, agent_timeout_seconds=seconds)
-    return SimpleNamespace(settings=settings)
+    settings = SimpleNamespace(
+        agent_step_limit=steps, agent_timeout_seconds=seconds, langsmith_project="test"
+    )
+    return SimpleNamespace(settings=settings, tracer=None)
 
 
 STATE = {"tenant_id": uuid.uuid4(), "conversation_id": uuid.uuid4(), "message": "hello"}

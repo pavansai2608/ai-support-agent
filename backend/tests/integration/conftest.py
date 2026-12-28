@@ -5,6 +5,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from fastapi.testclient import TestClient
 from sqlalchemy import delete
 
@@ -21,11 +24,15 @@ REPLY = '{"answerable": true, "answer": "Here it is.", "citations": [1]}'
 ROUTE_FAQ = '{"route": "faq", "language": "en", "english_query": ""}'
 
 
+PASSWORD = "a-long-test-password"
+
+
 @dataclass
 class Business:
     id: uuid.UUID
     secret: dict[str, str]  # request headers
     widget: dict[str, str]
+    email: str  # of the first member of staff, whose password is PASSWORD
 
 
 class Harness:
@@ -55,9 +62,7 @@ class Harness:
 
         async def create():
             async with self.services.sessions() as session:
-                return await create_tenant(
-                    session, name, slug, f"{slug}@example.com", "a-long-test-password"
-                )
+                return await create_tenant(session, name, slug, f"{slug}@example.com", PASSWORD)
 
         created = self.run(create)
         self.created.append(created.tenant.id)
@@ -65,6 +70,7 @@ class Harness:
             created.tenant.id,
             {"Authorization": f"Bearer {created.api_key}"},
             {"Authorization": f"Bearer {created.tenant.widget_key}"},
+            f"{slug}@example.com",
         )
 
     def upload(self, business: Business, name: str) -> dict:
@@ -84,6 +90,14 @@ class Harness:
                 await session.commit()
 
         self.run(remove)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def migrated() -> str:
+    """Every integration test starts from a migrated database, whatever order they run in."""
+    config = Config("alembic.ini")
+    command.upgrade(config, "head")
+    return ScriptDirectory.from_config(config).get_current_head()
 
 
 @pytest.fixture(scope="session")

@@ -9,6 +9,7 @@ from backend.agents.graph import run_agents
 from backend.agents.state import ChatState
 from backend.db.models import Conversation, Message, Tenant
 from backend.guardrails.pii import contact_details, mask
+from backend.llm.client import current_conversation
 from backend.services import Services
 
 
@@ -27,6 +28,31 @@ async def load_history(
             .limit(services.settings.history_messages)
         )
         return [(role, content) for role, content in reversed(rows.all())]
+
+
+async def find_conversation(
+    services: Services, tenant_id: uuid.UUID, channel: str, external_id: str
+) -> uuid.UUID:
+    """The conversation a WhatsApp sender or a call already has, or a new one."""
+    async with services.sessions() as session:
+        found = await session.scalar(
+            select(Conversation.id)
+            .where(
+                Conversation.tenant_id == tenant_id,
+                Conversation.channel == channel,
+                Conversation.external_id == external_id,
+            )
+            .order_by(Conversation.created_at.desc())
+            .limit(1)
+        )
+        if found is None:
+            conversation = Conversation(
+                tenant_id=tenant_id, channel=channel, external_id=external_id
+            )
+            session.add(conversation)
+            await session.commit()
+            found = conversation.id
+        return found
 
 
 async def open_conversation(
@@ -57,6 +83,7 @@ async def reply_to(
     message: str,
     conversation_id: uuid.UUID | None,
     channel: str,
+    sender: str | None = None,
 ) -> ChatState:
     """Every channel sends customer messages through here."""
     started = time.perf_counter()
@@ -64,17 +91,23 @@ async def reply_to(
     history = await load_history(services, tenant.id, conversation_id)
     # From here on only the placeholders are used; the real values go to ticket fields.
     masked = mask(message)
-    state = await run_agents(
-        services,
-        ChatState(
-            tenant_id=tenant.id,
-            business=tenant.name,
-            conversation_id=conversation_id,
-            message=masked.text,
-            contact=contact_details(masked),
-            history=history,
-        ),
-    )
+    token = current_conversation.set(conversation_id)
+    try:
+        state = await run_agents(
+            services,
+            ChatState(
+                tenant_id=tenant.id,
+                business=tenant.name,
+                conversation_id=conversation_id,
+                message=masked.text,
+                contact=contact_details(masked),
+                history=history,
+                channel=channel,
+                sender=sender or "",
+            ),
+        )
+    finally:
+        current_conversation.reset(token)
     shared = {
         "tenant_id": tenant.id,
         "conversation_id": conversation_id,

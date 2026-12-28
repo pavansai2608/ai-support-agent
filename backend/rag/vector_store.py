@@ -104,3 +104,16 @@ class TenantVectorStore:
                 ]
             ),
         )
+
+    async def delete_document(self, tenant_id: uuid.UUID, document_id: uuid.UUID) -> None:
+        await self.ensure_collection()
+        wanted = {"tenant_id": str(tenant_id), "document_id": str(document_id)}
+        await self.client.delete(
+            self.collection,
+            points_selector=models.Filter(
+                must=[
+                    models.FieldCondition(key=key, match=models.MatchValue(value=value))
+                    for key, value in wanted.items()
+                ]
+            ),
+        )

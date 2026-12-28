@@ -1,9 +1,13 @@
 """First step for every message: block obvious attacks, and note contact details."""
 
+import re
+import uuid
+
 from sqlalchemy import select
 
+from backend.agents.draft import load_draft, save_draft, yes_or_no
 from backend.agents.handoff import reference
-from backend.agents.language import detect
+from backend.agents.language import Language, detect
 from backend.agents.messages import CONTACT_NOTED, fixed
 from backend.agents.state import ChatState
 from backend.db.models import Ticket
@@ -14,13 +18,30 @@ from backend.services import Services
 CONTACT_ONLY_LETTERS = 30
 
 
-async def check_input(services: Services, state: ChatState) -> ChatState:
-    if looks_like_injection(state["message"]):
-        return {"route": "blocked", "language": detect(state["message"])}
+def is_only_contact(message: str) -> bool:
+    """Whether a message is little more than phone numbers or emails (now placeholders)."""
+    rest = message
+    for kind in ("PHONE", "EMAIL", "ID", "CARD", "PAN"):
+        rest = rest.replace(f"[{kind}_1]", "")
+    return len(rest.strip()) <= CONTACT_ONLY_LETTERS and "?" not in rest
 
-    contact = state.get("contact")
-    if not contact:
-        return {"route": "continue"}
+
+# Words that can surround a phone number without saying anything else.
+FILLER = set(
+    "my number phone mobile no is it its here this call me on at and email mail id the "
+    "mera phone nambar hai ye yeh naa na idi meeru cheyandi "
+    "मेरा नंबर फ़ोन फोन है ये यह నా నంబర్ ఫోన్ ఇది".split()
+)
+
+
+def is_bare_contact(message: str) -> bool:
+    """Nothing but contact details and filler words, so a model would learn nothing from it."""
+    rest = re.sub(r"\[(PHONE|EMAIL|ID|CARD|PAN)_\d+\]", " ", message)
+    return all(word in FILLER for word in re.split(r"[\s.,:;!।-]+", rest.lower()) if word)
+
+
+async def note_on_ticket(services: Services, state: ChatState) -> uuid.UUID | None:
+    """Adds the customer's phone or email to the open ticket, if there is one."""
     async with services.sessions() as session:
         ticket = await session.scalar(
             select(Ticket).where(
@@ -30,15 +51,32 @@ async def check_input(services: Services, state: ChatState) -> ChatState:
             )
         )
         if ticket is None:
-            return {"route": "continue"}
-        ticket.contact = ", ".join(filter(None, [ticket.contact, contact]))[:500]
+            return None
+        if state["contact"] not in (ticket.contact or ""):
+            ticket.contact = ", ".join(filter(None, [ticket.contact, state["contact"]]))[:500]
         await session.commit()
-        ticket_id = ticket.id
+        return ticket.id
 
-    rest = state["message"]
-    for kind in ("PHONE", "EMAIL", "ID", "CARD", "PAN"):
-        rest = rest.replace(f"[{kind}_1]", "")
-    if len(rest.strip()) > CONTACT_ONLY_LETTERS or "?" in rest:
+
+async def check_input(services: Services, state: ChatState) -> ChatState:
+    tenant_id, conversation_id = state["tenant_id"], state["conversation_id"]
+    draft = await load_draft(services, tenant_id, conversation_id)
+    # "yes" counts only as the very next message. After anything else, the booking is shown again.
+    if draft and draft.get("awaiting") and not yes_or_no(state["message"]):
+        draft["awaiting"] = False
+        await save_draft(services, tenant_id, conversation_id, draft)
+
+    if looks_like_injection(state["message"]):
+        return {"route": "blocked", "language": detect(state["message"])}
+
+    contact = state.get("contact")
+    ticket_id = await note_on_ticket(services, state) if contact else None
+    if draft:
+        # "yes", "no" or a phone number continues the booking without asking the router.
+        if yes_or_no(state["message"]) or (contact and is_only_contact(state["message"])):
+            return {"route": "booking", "language": Language(**draft["language"])}
+        return {"route": "continue", "booking_active": True}
+    if ticket_id is None or not is_only_contact(state["message"]):
         return {"route": "continue"}
     language = detect(state["message"])
     return {

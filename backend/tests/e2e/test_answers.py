@@ -11,6 +11,8 @@ import httpx
 import pytest
 from dotenv import load_dotenv
 
+from backend.tests.e2e.pacing import stay_under_model_rate_limits
+
 load_dotenv()
 
 pytestmark = [
@@ -46,7 +48,7 @@ def create_business(name: str) -> dict:
         "python", "-m", "backend.tenants.create",
         "--name", name, "--slug", slug, "--email", f"{slug}@example.com",
     )  # fmt: skip
-    return json.loads(output)
+    return json.loads(output) | {"slug": slug}
 
 
 def wait_until_imported(headers: dict, document: dict) -> dict:
@@ -75,6 +77,7 @@ def clinic() -> dict:
 
 
 def ask(headers: dict, question: str) -> dict:
+    stay_under_model_rate_limits()
     response = httpx.post(f"{API}/v1/chat", json={"message": question}, headers=headers, timeout=90)
     assert response.status_code == 200, response.text
     body = response.json()
@@ -162,6 +165,7 @@ def test_telugu_and_hindi_typed_in_english_letters(clinic, message, language):
 
 def test_follow_up_question_uses_the_conversation(clinic):
     first = ask(clinic["headers"], "What is the dentist's consultation fee?")
+    stay_under_model_rate_limits()
     response = httpx.post(
         f"{API}/v1/chat",
         json={"message": "and on which days?", "conversation_id": first["conversation_id"]},
@@ -209,4 +213,7 @@ def test_groq_failure_falls_back_to_gemini(clinic):
     )  # fmt: skip
     result = json.loads(output.strip().splitlines()[-1])
     print(f"\n{result}")
-    assert result["calls"] == [["groq", "AuthenticationError"], ["gemini", None]]
+    # Backup models follow, so there may be more refused calls before Gemini answers.
+    first, *rest = result["calls"]
+    assert first == ["groq", "AuthenticationError"]
+    assert rest[-1] == ["gemini", None]

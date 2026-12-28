@@ -221,3 +221,24 @@ def test_widget_key_cannot_continue_a_server_conversation(harness):
     body = {"message": "what did we discuss?", "conversation_id": conversation}
     assert harness.client.post("/v1/chat", json=body, headers=clinic.widget).status_code == 404
     assert harness.client.post("/v1/chat", json=body, headers=clinic.secret).status_code == 200
+
+
+def test_a_removed_document_is_no_longer_searched(harness):
+    clinic = harness.business("Sunrise Family Clinic")
+    other = harness.business("Lakshmi Silks")
+    document = harness.upload(clinic, "synthetic_clinic.pdf")["id"]
+    path = f"/v1/documents/{document}"
+
+    def passages():
+        embedding = harness.client.portal.call(
+            harness.services.embedder.aget_query_embedding, "When are you open?"
+        )
+        return harness.client.portal.call(harness.services.vectors.search, clinic.id, embedding, 5)
+
+    assert passages()
+    assert harness.client.delete(path, headers=other.secret).status_code == 404
+    assert harness.client.delete(path, headers=clinic.widget).status_code == 403
+    assert passages()
+    assert harness.client.delete(path, headers=clinic.secret).status_code == 204
+    assert not passages()
+    assert harness.client.get(path, headers=clinic.secret).status_code == 404

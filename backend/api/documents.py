@@ -114,3 +114,26 @@ async def get_document(
     if document is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "No such document")
     return document
+
+
+@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_document(
+    document_id: uuid.UUID, caller: AdminCaller, services: ServicesDep
+) -> None:
+    """Customers stop getting answers from it at once."""
+    async with services.sessions() as session:
+        document = await session.scalar(
+            select(Document).where(
+                Document.id == document_id, Document.tenant_id == caller.tenant.id
+            )
+        )
+        if document is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "No such document")
+        # The import would add its chunks after they had been removed.
+        if document.status == "processing":
+            raise HTTPException(
+                status.HTTP_409_CONFLICT, "It is still being read. Try again in a moment."
+            )
+        await services.vectors.delete_document(caller.tenant.id, document.id)
+        await session.delete(document)
+        await session.commit()

@@ -38,7 +38,11 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
     groq_model: str = "openai/gpt-oss-120b"
+    # A second Groq model: Groq counts the daily limit per model. Empty turns it off.
+    groq_backup_model: str = "qwen/qwen3.8-27b"
     gemini_model: str = "gemini-3.5-flash-lite"
+    # Tried after gemini_model: its free daily limit is counted separately. Empty turns it off.
+    gemini_backup_model: str = "gemini-3.1-flash-lite"
     llm_timeout_seconds: float = 20.0
     llm_max_retries: int = 1
     llm_max_tokens: int = 900
@@ -50,18 +54,55 @@ class Settings(BaseSettings):
     agent_timeout_seconds: float = 45.0
     history_messages: int = 6
 
+    # Booking
+    business_timezone: str = "Asia/Kolkata"
+    booking_days_ahead: int = 14
+    booking_draft_minutes: int = 30
+
+    # Integrations. Each one is off until its keys are set.
+    google_service_account_file: str = ""
+    google_calendar_id: str = ""  # used by the live calendar test
+    razorpay_key_id: str = ""
+    razorpay_key_secret: SecretStr = SecretStr("")
+    razorpay_webhook_secret: SecretStr = SecretStr("")
+    # Local testing only: invent payment links that do not work.
+    fake_payments: bool = False
+    integration_timeout_seconds: float = 10.0
+    whatsapp_access_token: SecretStr = SecretStr("")
+    whatsapp_app_secret: SecretStr = SecretStr("")  # signs incoming webhooks
+    whatsapp_verify_token: SecretStr = SecretStr("")  # typed into Meta when adding the webhook
+    whatsapp_phone_number_id: str = ""  # used by the live test
+    whatsapp_test_recipient: str = ""  # used by the live test
+    # Local testing only: log replies instead of sending them.
+    fake_whatsapp: bool = False
+    # Tracing is on when a key is set.
+    langsmith_api_key: SecretStr = SecretStr("")
+    langsmith_project: str = "support-agent"
+    langsmith_api_url: str = ""  # leave empty for the default region
+    vapi_webhook_secret: SecretStr = SecretStr("")  # Vapi sends it on every request
+
     # Limits
     max_upload_mb: int = 10
     max_pdf_pages: int = 200
     max_web_page_kb: int = 2048
     web_fetch_timeout_seconds: float = 15.0
     rate_limit_per_minute: int = 30
+    # All visitors of one business's chat widget together.
+    widget_rate_limit_per_minute: int = 120
+    staff_session_hours: int = 12
 
     @field_validator("cors_origins")
     @classmethod
     def reject_wildcard(cls, value: str) -> str:
         if "*" in value:
             raise ValueError("CORS_ORIGINS must list exact origins, '*' is not allowed")
+        return value
+
+    @field_validator("razorpay_key_id")
+    @classmethod
+    def test_keys_only(cls, value: str) -> str:
+        if value and not value.startswith("rzp_test_"):
+            raise ValueError("only Razorpay test keys (rzp_test_...) are supported")
         return value
 
     @field_validator("llm_providers")

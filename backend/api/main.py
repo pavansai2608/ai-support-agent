@@ -9,14 +9,28 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import update
 
-from backend.api import chat, documents, health
+from backend.api import (
+    bookings,
+    chat,
+    dashboard,
+    documents,
+    health,
+    staff,
+    voice,
+    webhooks,
+    whatsapp,
+)
 from backend.api.rate_limit import RateLimiter
 from backend.db.engine import build_engine, ping_database
 from backend.db.models import Document
 from backend.db.session import SessionFactory, build_session_factory
 from backend.guardrails.logs import setup_logging
+from backend.integrations.calendar import GoogleCalendar
+from backend.integrations.payments import FakePayments, Razorpay
+from backend.integrations.whatsapp import FakeWhatsApp, WhatsAppCloud
 from backend.llm.client import LLMClient
 from backend.llm.providers import build_providers
+from backend.observability.tracing import build_tracer
 from backend.rag.embeddings import E5Embedding, load_tokenizer
 from backend.rag.vector_store import TenantVectorStore, build_qdrant_client, ping_qdrant
 from backend.services import Services
@@ -39,6 +53,34 @@ async def fail_interrupted_documents(sessions: SessionFactory) -> None:
         logger.warning("could not check unfinished documents (%s)", type(error).__name__)
 
 
+def build_calendar(settings: Settings) -> GoogleCalendar | None:
+    if not settings.google_service_account_file:
+        return None
+    return GoogleCalendar(
+        settings.google_service_account_file, settings.integration_timeout_seconds
+    )
+
+
+def build_payments(settings: Settings) -> Razorpay | FakePayments | None:
+    secret = settings.razorpay_key_secret.get_secret_value()
+    if settings.razorpay_key_id and secret:
+        return Razorpay(settings.razorpay_key_id, secret, settings.integration_timeout_seconds)
+    if settings.fake_payments:
+        logger.warning("FAKE_PAYMENTS is on: payment links do not work")
+        return FakePayments()
+    return None
+
+
+def build_whatsapp(settings: Settings) -> WhatsAppCloud | FakeWhatsApp | None:
+    token = settings.whatsapp_access_token.get_secret_value()
+    if token:
+        return WhatsAppCloud(token, settings.integration_timeout_seconds)
+    if settings.fake_whatsapp:
+        logger.warning("FAKE_WHATSAPP is on: replies are logged, not sent")
+        return FakeWhatsApp()
+    return None
+
+
 def build_services(settings: Settings, sessions: SessionFactory, qdrant) -> Services:
     tokenizers = {}
 
@@ -51,6 +93,10 @@ def build_services(settings: Settings, sessions: SessionFactory, qdrant) -> Serv
     if not providers:
         logger.warning("no LLM API key is set, so questions cannot be answered")
     return Services(
+        calendar=build_calendar(settings),
+        payments=build_payments(settings),
+        whatsapp=build_whatsapp(settings),
+        tracer=build_tracer(settings),
         settings=settings,
         sessions=sessions,
         vectors=TenantVectorStore(qdrant, settings.qdrant_collection),
@@ -111,4 +157,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(documents.router)
     app.include_router(chat.router)
+    app.include_router(bookings.router)
+    app.include_router(webhooks.router)
+    app.include_router(whatsapp.router)
+    app.include_router(voice.router)
+    app.include_router(staff.router)
+    app.include_router(dashboard.router)
     return app

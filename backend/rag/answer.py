@@ -20,6 +20,8 @@ Answer in {reply_in}, in at most three sentences.
 Do not calculate totals, discounts or taxes. Do not write source numbers inside the answer.
 Reply with JSON only: {{"answerable": true or false, "answer": "...", "citations": [1]}}
 "citations" lists the numbers of the sources that support the answer.
+Sources that say nothing about what is asked do not show that the business lacks it. Never say
+something is not offered unless a source says so; that question is not answerable.
 If the sources do not contain the answer, reply {{"answerable": false, "answer": "",
 "citations": []}}."""
 

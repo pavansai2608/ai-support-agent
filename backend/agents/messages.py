@@ -50,5 +50,98 @@ REFUSAL = {
 }
 
 
+# Booking. Telugu and Hindi are not yet checked by a native speaker.
+ASK_SERVICE = {
+    "en": "Which service would you like to book? {services}",
+    "hi": "आप कौन सी सेवा बुक करना चाहेंगे? {services}",
+    "hi-latin": "Aap kaunsi service book karna chahenge? {services}",
+    "te": "మీరు ఏ సేవను బుక్ చేయాలనుకుంటున్నారు? {services}",
+    "te-latin": "Meeru ee service book cheyalanukuntunnaru? {services}",
+}
+
+ASK_DAY = {
+    "en": "Which day would you like? For example: tomorrow, Friday or a date.",
+    "hi": "आपको कौन सा दिन चाहिए? जैसे: कल, शुक्रवार या कोई तारीख।",
+    "hi-latin": "Aapko kaunsa din chahiye? Jaise: kal, Friday ya koi date.",
+    "te": "మీకు ఏ రోజు కావాలి? ఉదాహరణకు: రేపు, శుక్రవారం లేదా ఒక తేదీ.",
+    "te-latin": "Meeku ee roju kavali? Udaharanaku: repu, Friday leda oka date.",
+}
+
+ASK_TIME = {
+    "en": "What time on {date}? Free times include {slots}.",
+    "hi": "{date} को कितने बजे? खाली समय: {slots}।",
+    "hi-latin": "{date} ko kitne baje? Khali samay: {slots}.",
+    "te": "{date} న ఏ సమయానికి? ఖాళీ సమయాలు: {slots}.",
+    "te-latin": "{date} na ee samayaniki? Khali samayalu: {slots}.",
+}
+
+SLOT_TAKEN = {
+    "en": "That time is not free on {date}. Free times include {slots}. Which one would you like?",
+    "hi": "{date} को वह समय खाली नहीं है। खाली समय: {slots}। आपको कौन सा चाहिए?",
+    "hi-latin": "{date} ko woh time khali nahi hai. Khali samay: {slots}. Kaunsa chahiye?",
+    "te": "{date} న ఆ సమయం ఖాళీగా లేదు. ఖాళీ సమయాలు: {slots}. మీకు ఏది కావాలి?",
+    "te-latin": "{date} na aa time khali ledu. Khali samayalu: {slots}. Meeku edi kavali?",
+}
+
+NO_SLOTS = {
+    "en": "There is nothing free on {date}. Which other day would suit you?",
+    "hi": "{date} को कोई समय खाली नहीं है। कोई और दिन बताइए।",
+    "hi-latin": "{date} ko koi time khali nahi hai. Koi aur din bataiye.",
+    "te": "{date} న ఖాళీ సమయం లేదు. వేరే రోజు చెప్పండి.",
+    "te-latin": "{date} na khali time ledu. Vere roju cheppandi.",
+}
+
+ASK_PHONE = {
+    "en": "Please send your phone number to book it.",
+    "hi": "बुकिंग के लिए कृपया अपना फ़ोन नंबर भेजें।",
+    "hi-latin": "Booking ke liye apna phone number bhejiye.",
+    "te": "బుక్ చేయడానికి దయచేసి మీ ఫోన్ నంబర్ పంపండి.",
+    "te-latin": "Book cheyadaniki mee phone number pampandi.",
+}
+
+CONFIRM = {
+    "en": "Please check: {service} on {date} at {time}, {price}. Reply yes to book it, or no.",
+    "hi": "कृपया जाँच लें: {service}, {date} को {time} बजे, {price}। बुक करने के लिए हाँ लिखें, या नहीं।",
+    "hi-latin": "Check kar lijiye: {service}, {date} ko {time}, {price}. Book karne ke liye haan "
+    "likhiye, ya nahi.",
+    "te": "దయచేసి సరిచూడండి: {service}, {date} న {time}, {price}. బుక్ చేయడానికి అవును అని, "
+    "లేదంటే వద్దు అని పంపండి.",
+    "te-latin": "Sarichudandi: {service}, {date} na {time}, {price}. Book cheyadaniki avunu ani, "
+    "ledante vaddu ani pampandi.",
+}
+
+BOOKED = {
+    "en": "Booked: {service} on {date} at {time}. Your reference is {ref}.",
+    "hi": "बुक हो गया: {service}, {date} को {time} बजे। आपका रेफ़रेंस {ref} है।",
+    "hi-latin": "Book ho gaya: {service}, {date} ko {time}. Aapka reference {ref} hai.",
+    "te": "బుక్ అయింది: {service}, {date} న {time}. మీ రిఫరెన్స్ {ref}.",
+    "te-latin": "Book ayindi: {service}, {date} na {time}. Mee reference {ref}.",
+}
+
+PAY_NOW = {
+    "en": "Pay {price} here: {url}",
+    "hi": "{price} का भुगतान यहाँ करें: {url}",
+    "hi-latin": "{price} yahan pay karein: {url}",
+    "te": "{price} ఇక్కడ చెల్లించండి: {url}",
+    "te-latin": "{price} ikkada pay cheyandi: {url}",
+}
+
+PAY_LATER = {
+    "en": "Our team will tell you how to pay.",
+    "hi": "भुगतान कैसे करना है, हमारी टीम आपको बताएगी।",
+    "hi-latin": "Payment kaise karna hai, hamari team batayegi.",
+    "te": "ఎలా చెల్లించాలో మా బృందం మీకు చెబుతుంది.",
+    "te-latin": "Ela pay cheyalo maa team meeku cheptundi.",
+}
+
+DROPPED = {
+    "en": "Okay, I have not booked anything.",
+    "hi": "ठीक है, मैंने कुछ भी बुक नहीं किया है।",
+    "hi-latin": "Theek hai, maine kuch book nahi kiya hai.",
+    "te": "సరే, నేను ఏమీ బుక్ చేయలేదు.",
+    "te-latin": "Sare, nenu emi book cheyaledu.",
+}
+
+
 def fixed(messages: dict[str, str], language: Language, **values: str) -> str:
     return messages[language.key].format(**values)

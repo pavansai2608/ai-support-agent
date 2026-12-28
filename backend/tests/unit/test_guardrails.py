@@ -137,3 +137,26 @@ def test_only_phone_and_email_are_kept_for_staff():
     assert contact_details(masked) == "a@example.com, 9876543210"
     long = mask(" ".join(f"98765{n:05d}" for n in range(80)))
     assert len(contact_details(long)) == 500
+
+
+@pytest.mark.parametrize(
+    "text, masked, contact",
+    [
+        ("+919876543210", "[PHONE_1]", "+919876543210"),
+        ("call +919876543210 please", "call [PHONE_1] please", "+919876543210"),
+        ("on 29-12-2026 9876543210", "on 29-12-2026 [PHONE_1]", "9876543210"),
+        ("2026-12-29 9876543210", "2026-12-29 [PHONE_1]", "9876543210"),
+        # Still never kept: an Aadhaar-like number, and a card written after a date.
+        ("2345 6789 0123", "[ID_1]", ""),
+        ("29-12-2026 4111 1111 1111 1111", "29-12-2026 [CARD_1]", ""),
+        ("id+234567890123", "id+[ID_1]", ""),
+        # An address may hold a birth date and is still masked whole.
+        ("ravi-12-05-1990@example.com", "[EMAIL_1]", "ravi-12-05-1990@example.com"),
+        ("priya.2001-04-23@example.com", "[EMAIL_1]", "priya.2001-04-23@example.com"),
+        ("15-08-1995.kumar@example.com", "[EMAIL_1]", "15-08-1995.kumar@example.com"),
+    ],
+)
+def test_country_codes_and_dates_do_not_hide_a_phone_number(text, masked, contact):
+    result = mask(text)
+    assert result.text == masked
+    assert contact_details(result) == contact

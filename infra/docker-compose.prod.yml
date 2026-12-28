@@ -1,0 +1,41 @@
+# Production settings, on top of the services. Used on one server behind an HTTPS proxy:
+#   docker compose --env-file .env -f infra/services.yml -f infra/docker-compose.prod.yml up -d --build
+# See docs/DEPLOY_AWS.md.
+name: ai-support-agent
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  postgres:
+    # Nothing outside the compose network needs the database.
+    ports: !reset []
+    logging: *logging
+
+  qdrant:
+    ports: !reset []
+    logging: *logging
+
+  backend:
+    environment:
+      # Fakes are for local testing and are forced off.
+      FAKE_PAYMENTS: "false"
+      FAKE_WHATSAPP: "false"
+      # The proxy on the server reaches the container through the compose network, and only the
+      # server can connect at all. Its X-Forwarded-For header gives the visitor's address.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-172.16.0.0/12,192.168.0.0/16}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 2500m
+    logging: *logging
+
+  frontend:
+    environment:
+      SECURE_COOKIES: "true"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    logging: *logging
