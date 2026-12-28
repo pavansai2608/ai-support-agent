@@ -50,6 +50,21 @@ class Settings(BaseSettings):
     agent_timeout_seconds: float = 45.0
     history_messages: int = 6
 
+    # Booking
+    business_timezone: str = "Asia/Kolkata"
+    booking_days_ahead: int = 14
+    booking_draft_minutes: int = 30
+
+    # Integrations. Each one is off until its keys are set.
+    google_service_account_file: str = ""
+    google_calendar_id: str = ""  # used by the live calendar test
+    razorpay_key_id: str = ""
+    razorpay_key_secret: SecretStr = SecretStr("")
+    razorpay_webhook_secret: SecretStr = SecretStr("")
+    # Local testing only: invent payment links that do not work.
+    fake_payments: bool = False
+    integration_timeout_seconds: float = 10.0
+
     # Limits
     max_upload_mb: int = 10
     max_pdf_pages: int = 200
@@ -62,6 +77,13 @@ class Settings(BaseSettings):
     def reject_wildcard(cls, value: str) -> str:
         if "*" in value:
             raise ValueError("CORS_ORIGINS must list exact origins, '*' is not allowed")
+        return value
+
+    @field_validator("razorpay_key_id")
+    @classmethod
+    def test_keys_only(cls, value: str) -> str:
+        if value and not value.startswith("rzp_test_"):
+            raise ValueError("only Razorpay test keys (rzp_test_...) are supported")
         return value
 
     @field_validator("llm_providers")

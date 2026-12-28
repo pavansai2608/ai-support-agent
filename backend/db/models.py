@@ -1,9 +1,10 @@
 """Database tables. Every table that holds business data has a tenant_id."""
 
 import uuid
-from datetime import datetime
+from datetime import datetime, time
 
-from sqlalchemy import ForeignKey, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func, text
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from backend.db.base import Base
@@ -27,6 +28,12 @@ class Tenant(Base):
     api_key_hash: Mapped[str] = mapped_column(String(64), unique=True)
     # The widget key is public by design: it can only chat.
     widget_key: Mapped[str] = mapped_column(String(80), unique=True)
+    # Booking settings, in the business's local time. No services means booking is off.
+    opens_at: Mapped[time | None]
+    closes_at: Mapped[time | None]
+    closed_weekdays: Mapped[list[int]] = mapped_column(ARRAY(Integer), server_default="{}")
+    # Set only by the operator: the service account can see every calendar shared with it.
+    calendar_id: Mapped[str | None] = mapped_column(String(200), unique=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
@@ -87,6 +94,8 @@ class Conversation(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
     tenant_id: Mapped[uuid.UUID] = tenant_column()
     channel: Mapped[str] = mapped_column(String(20))  # "api", "widget", "whatsapp", "voice"
+    # A booking being collected over several messages.
+    booking_draft: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
@@ -122,4 +131,47 @@ class Ticket(Base):
     status: Mapped[str] = mapped_column(String(10), default="open")
     # Real phone numbers or email addresses the customer gave, so staff can reach them.
     contact: Mapped[str | None] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Service(Base):
+    """Something a customer can book. The price is the only source of amounts."""
+
+    __tablename__ = "services"
+    __table_args__ = (UniqueConstraint("tenant_id", "name"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
+    tenant_id: Mapped[uuid.UUID] = tenant_column()
+    name: Mapped[str] = mapped_column(String(100))
+    price_paise: Mapped[int]
+    minutes: Mapped[int]
+    active: Mapped[bool] = mapped_column(default=True)
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+    __table_args__ = (
+        # The database itself refuses two live bookings that overlap for one business.
+        ExcludeConstraint(
+            ("tenant_id", "="),
+            (func.tstzrange(text("starts_at"), text("ends_at")), "&&"),
+            where=text("status <> 'cancelled'"),
+            using="gist",
+            name="bookings_no_overlap",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
+    tenant_id: Mapped[uuid.UUID] = tenant_column()
+    conversation_id: Mapped[uuid.UUID] = conversation_column()
+    service_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("services.id"))
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    contact: Mapped[str] = mapped_column(String(500))  # the customer's real phone or email
+    status: Mapped[str] = mapped_column(String(10), default="booked")  # or "cancelled"
+    price_paise: Mapped[int]  # copied from the service when booked
+    payment_status: Mapped[str] = mapped_column(String(10), default="unpaid")  # or "paid"
+    payment_link_id: Mapped[str | None] = mapped_column(String(60), unique=True)
+    payment_link_url: Mapped[str | None] = mapped_column(String(300))
+    calendar_event_id: Mapped[str | None] = mapped_column(String(100))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())

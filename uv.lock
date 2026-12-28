@@ -13,6 +13,7 @@ dependencies = [
     { name = "email-validator" },
     { name = "fastapi" },
     { name = "fastembed" },
+    { name = "google-auth" },
     { name = "httpx" },
     { name = "huggingface-hub" },
     { name = "langchain-core" },
@@ -25,8 +26,10 @@ dependencies = [
     { name = "pypdf" },
     { name = "python-multipart" },
     { name = "qdrant-client" },
+    { name = "requests" },
     { name = "sqlalchemy", extra = ["asyncio"] },
     { name = "trafilatura" },
+    { name = "tzdata" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -47,6 +50,7 @@ requires-dist = [
     { name = "email-validator", specifier = ">=2.4.0" },
     { name = "fastapi", specifier = ">=0.169.1" },
     { name = "fastembed", specifier = ">=0.10.0" },
+    { name = "google-auth", specifier = ">=2.63.7" },
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "huggingface-hub", specifier = ">=2.8.0" },
     { name = "langchain-core", specifier = ">=1.9.7" },
@@ -59,8 +63,10 @@ requires-dist = [
     { name = "pypdf", specifier = ">=7.4.2" },
     { name = "python-multipart", specifier = ">=0.0.37" },
     { name = "qdrant-client", specifier = ">=1.21.0" },
+    { name = "requests", specifier = ">=2.34.2" },
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.1.10" },
     { name = "trafilatura", specifier = ">=2.4.0" },
+    { name = "tzdata", specifier = ">=2026.6" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.58.0" },
 ]
 
