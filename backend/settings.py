@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     postgres_db: str
 
     qdrant_url: str
+    # For searches and uploads. Health checks use the shorter dependency timeout.
+    qdrant_timeout_seconds: int = 20
 
     dependency_timeout_seconds: float = 3.0
 

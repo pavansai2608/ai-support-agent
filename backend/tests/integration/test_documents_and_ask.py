@@ -1,4 +1,5 @@
 import pytest
+from qdrant_client.http.exceptions import ResponseHandlingException
 
 from backend.api import documents
 from backend.rag.documents import Page
@@ -130,3 +131,12 @@ def test_requests_are_rate_limited(harness):
     harness.client.app.state.limiter.per_minute = 2
     codes = [ask(harness, clinic.widget, "hello").status_code for _ in range(3)]
     assert codes == [200, 200, 429]
+
+
+def test_unreachable_search_database_gives_503(harness, monkeypatch):
+    async def unreachable(*args):
+        raise ResponseHandlingException(ConnectionError("refused"))
+
+    clinic = harness.business("Sunrise Family Clinic")
+    monkeypatch.setattr(harness.services.vectors, "search", unreachable)
+    assert ask(harness, clinic.widget, "When are you open?").status_code == 503
