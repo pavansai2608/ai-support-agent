@@ -75,10 +75,10 @@ def clinic() -> dict:
 
 
 def ask(headers: dict, question: str) -> dict:
-    response = httpx.post(f"{API}/v1/ask", json={"question": question}, headers=headers, timeout=90)
+    response = httpx.post(f"{API}/v1/chat", json={"message": question}, headers=headers, timeout=90)
     assert response.status_code == 200, response.text
     body = response.json()
-    print(f"\nQ: {question}\nA: {body['answer']!r}")
+    print(f"\nQ: {question}\nA: {body['reply']!r} route={body['route']} ticket={body['ticket']}")
     for citation in body["citations"]:
         print(f"   [{citation['number']}] {citation['source']} page={citation['page']}")
     return body
@@ -98,13 +98,13 @@ def in_script(text: str, script: range) -> bool:
 )
 def test_pdf_answers_in_the_question_language_and_cite_the_page(clinic, question, script):
     body = ask(clinic["headers"], question)
-    assert body["answerable"], body
-    assert "500" in body["answer"]
+    assert body["answered"] and body["route"] == "faq", body
+    assert "500" in body["reply"]
     assert any(
         c["source"] == "synthetic_clinic.pdf" and c["page"] == 2 for c in body["citations"]
     ), body["citations"]
     if script:
-        assert in_script(body["answer"], script)
+        assert in_script(body["reply"], script)
 
 
 @pytest.mark.parametrize(
@@ -117,13 +117,60 @@ def test_pdf_answers_in_the_question_language_and_cite_the_page(clinic, question
 )
 def test_web_page_answers_cite_its_address(clinic, question):
     body = ask(clinic["headers"], question)
-    assert body["answerable"], body
-    assert "1591" in body["answer"]
+    assert body["answered"] and body["route"] == "faq", body
+    assert "1591" in body["reply"]
     assert any(c["url"] == WEB_PAGE for c in body["citations"]), body["citations"]
 
 
 def test_question_outside_the_documents_is_not_answered(clinic):
-    assert ask(clinic["headers"], "How much does an MRI scan cost here?")["answerable"] is False
+    body = ask(clinic["headers"], "How much does an MRI scan cost here?")
+    assert body["answered"] is False and body["citations"] == []
+
+
+@pytest.mark.parametrize(
+    ("message", "language", "script"),
+    [
+        ("I want to speak to a person about my bill.", "en", None),
+        ("मुझे किसी इंसान से बात करनी है।", "hi", DEVANAGARI),
+        ("నేను ఒక మనిషితో మాట్లాడాలి.", "te", TELUGU),
+        ("mujhe kisi insaan se baat karni hai", "hi-latin", None),
+        ("naaku mee staff tho matladali", "te-latin", None),
+    ],
+)
+def test_asking_for_a_person_creates_a_ticket(clinic, message, language, script):
+    body = ask(clinic["headers"], message)
+    assert body["route"] == "handoff" and body["ticket"], body
+    assert body["language"] == language
+    assert body["ticket"] in body["reply"]
+    if script:
+        assert in_script(body["reply"], script)
+
+
+@pytest.mark.parametrize(
+    ("message", "language"),
+    [
+        ("pillala doctor fees entha?", "te-latin"),
+        ("bachchon ke doctor ki fees kitni hai?", "hi-latin"),
+    ],
+)
+def test_telugu_and_hindi_typed_in_english_letters(clinic, message, language):
+    body = ask(clinic["headers"], message)
+    assert body["language"] == language
+    assert body["answered"] and "500" in body["reply"], body
+    assert not in_script(body["reply"], TELUGU) and not in_script(body["reply"], DEVANAGARI)
+
+
+def test_follow_up_question_uses_the_conversation(clinic):
+    first = ask(clinic["headers"], "What is the dentist's consultation fee?")
+    response = httpx.post(
+        f"{API}/v1/chat",
+        json={"message": "and on which days?", "conversation_id": first["conversation_id"]},
+        headers=clinic["headers"],
+        timeout=90,
+    )
+    reply = response.json()["reply"]
+    print(f"\nfollow-up: {reply!r}")
+    assert "Tuesday" in reply and "Thursday" in reply
 
 
 FALLBACK_SCRIPT = """

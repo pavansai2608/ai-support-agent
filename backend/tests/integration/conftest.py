@@ -17,6 +17,7 @@ from backend.tests.fakes import FakeChat, provider
 
 DOCUMENTS = Path("evals/documents")
 REPLY = '{"answerable": true, "answer": "Here it is.", "citations": [1]}'
+ROUTE_FAQ = '{"route": "faq", "language": "en", "english_query": ""}'
 
 
 @dataclass
@@ -33,10 +34,17 @@ class Harness:
         self.created: list[uuid.UUID] = []
         self.chat = FakeChat(REPLY)
         self.use_chat(self.chat)
+        self.use_router(FakeChat(ROUTE_FAQ))
 
     def use_chat(self, chat: FakeChat) -> None:
         self.chat = chat
         self.services.llm = LLMClient([provider("groq", chat)], self.services.sessions, 5)
+
+    def use_router(self, chat: FakeChat) -> None:
+        self.router = chat
+        self.services.router_llm = LLMClient(
+            [provider("groq", chat, "openai/gpt-oss-20b")], self.services.sessions, 5
+        )
 
     def run(self, function, *args):
         return self.client.portal.call(function, *args)

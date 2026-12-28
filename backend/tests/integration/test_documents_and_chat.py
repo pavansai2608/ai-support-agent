@@ -1,7 +1,9 @@
 import pytest
 from qdrant_client.http.exceptions import ResponseHandlingException
+from sqlalchemy import select
 
 from backend.api import documents
+from backend.db.models import Message, Ticket
 from backend.rag.documents import Page
 from backend.tests.fakes import FakeChat
 
@@ -9,7 +11,7 @@ pytestmark = pytest.mark.integration
 
 
 def ask(harness, headers, question):
-    return harness.client.post("/v1/ask", json={"question": question}, headers=headers)
+    return harness.client.post("/v1/chat", json={"message": question}, headers=headers)
 
 
 def test_pdf_is_imported_and_answers_cite_its_page(harness):
@@ -20,7 +22,7 @@ def test_pdf_is_imported_and_answers_cite_its_page(harness):
     response = ask(harness, clinic.widget, "What is the dentist's consultation fee?")
     assert response.status_code == 200
     body = response.json()
-    assert body["answerable"] is True
+    assert body["answered"] is True
     assert body["citations"][0]["source"] == "synthetic_clinic.pdf"
     assert body["citations"][0]["page"] in (1, 2, 3)
 
@@ -50,8 +52,9 @@ def test_one_business_cannot_read_anothers_documents(harness):
 
     # Nothing to search yet, so the model is not called at all.
     body = ask(harness, shop.secret, "What is the dentist's consultation fee?").json()
-    assert body == {"answerable": False, "answer": "", "citations": []}
-    assert harness.chat.calls == []
+    assert (body["answered"], body["citations"]) == (False, [])
+    assert body["reply"] == "I do not have that information."
+    assert harness.chat.calls == []  # the answering model was never called
 
     harness.upload(shop, "synthetic_clothing_shop.pdf")
     body = ask(harness, shop.widget, "What is the dentist's consultation fee?").json()
@@ -117,13 +120,14 @@ def test_uploads_are_checked(harness):
     assert "could not be read" in stored.json()["error"]
 
 
-def test_invalid_questions_and_busy_model(harness):
+def test_invalid_messages_and_busy_model(harness):
     clinic = harness.business("Sunrise Family Clinic")
     assert ask(harness, clinic.widget, "   ").status_code == 422
     assert ask(harness, clinic.widget, "x" * 1001).status_code == 422
     harness.upload(clinic, "synthetic_clinic.pdf")
     harness.use_chat(FakeChat(TimeoutError()))
-    assert ask(harness, clinic.widget, "When are you open?").status_code == 503
+    body = ask(harness, clinic.widget, "When are you open?").json()
+    assert body["route"] == "handoff" and body["ticket"]
 
 
 def test_requests_are_rate_limited(harness):
@@ -133,10 +137,86 @@ def test_requests_are_rate_limited(harness):
     assert codes == [200, 200, 429]
 
 
-def test_unreachable_search_database_gives_503(harness, monkeypatch):
+def test_unreachable_search_database_hands_over_to_a_person(harness, monkeypatch):
     async def unreachable(*args):
         raise ResponseHandlingException(ConnectionError("refused"))
 
     clinic = harness.business("Sunrise Family Clinic")
     monkeypatch.setattr(harness.services.vectors, "search", unreachable)
-    assert ask(harness, clinic.widget, "When are you open?").status_code == 503
+    body = ask(harness, clinic.widget, "When are you open?").json()
+    assert body["route"] == "handoff" and body["ticket"]
+
+
+def route(name, language="en"):
+    return FakeChat(f'{{"route": "{name}", "language": "{language}", "english_query": "Help"}}')
+
+
+def rows(harness, model, tenant_id):
+    async def load():
+        async with harness.services.sessions() as session:
+            found = await session.scalars(
+                select(model).where(model.tenant_id == tenant_id).order_by(model.created_at)
+            )
+            return list(found)
+
+    return harness.run(load)
+
+
+def test_handoff_creates_one_ticket_and_saves_the_conversation(harness):
+    clinic = harness.business("Sunrise Family Clinic")
+    harness.use_router(route("handoff"))
+    first = ask(harness, clinic.widget, "I want to talk to someone").json()
+    second = harness.client.post(
+        "/v1/chat",
+        json={"message": "hello?", "conversation_id": first["conversation_id"]},
+        headers=clinic.widget,
+    ).json()
+
+    assert first["ticket"] and first["ticket"] == second["ticket"]
+    tickets = rows(harness, Ticket, clinic.id)
+    assert [(t.status, t.summary) for t in tickets] == [("open", "Help")]
+    messages = rows(harness, Message, clinic.id)
+    assert [m.role for m in messages] == ["user", "assistant", "user", "assistant"]
+    assert messages[1].latency_ms is not None
+    # The second routing call saw the first exchange.
+    assert "I want to talk to someone" in str(harness.router.calls[-1])
+
+
+def test_greeting_needs_no_search_or_second_model_call(harness):
+    clinic = harness.business("Sunrise Family Clinic")
+    harness.use_router(route("greeting", "hi"))
+    body = ask(harness, clinic.widget, "नमस्ते").json()
+    assert body["language"] == "hi" and body["reply"].startswith("नमस्ते")
+    assert harness.chat.calls == [] and body["ticket"] is None
+
+
+def test_one_business_cannot_continue_anothers_conversation(harness):
+    clinic = harness.business("Sunrise Family Clinic")
+    shop = harness.business("Lakshmi Silks")
+    conversation = ask(harness, clinic.widget, "hello").json()["conversation_id"]
+    response = harness.client.post(
+        "/v1/chat",
+        json={"message": "what did they say?", "conversation_id": conversation},
+        headers=shop.widget,
+    )
+    assert response.status_code == 404
+    assert rows(harness, Message, shop.id) == []
+    assert rows(harness, Ticket, shop.id) == []
+
+
+@pytest.mark.parametrize(("language", "text"), [("hi", "kya haal hai"), ("te", "namaskaram andi")])
+def test_languages_typed_in_english_letters_are_saved(harness, language, text):
+    clinic = harness.business("Sunrise Family Clinic")
+    harness.use_router(route("greeting", language))
+    response = ask(harness, clinic.widget, text)
+    assert response.status_code == 200
+    assert response.json()["language"] == f"{language}-latin"
+    assert {m.language for m in rows(harness, Message, clinic.id)} == {f"{language}-latin"}
+
+
+def test_widget_key_cannot_continue_a_server_conversation(harness):
+    clinic = harness.business("Sunrise Family Clinic")
+    conversation = ask(harness, clinic.secret, "hello").json()["conversation_id"]
+    body = {"message": "what did we discuss?", "conversation_id": conversation}
+    assert harness.client.post("/v1/chat", json=body, headers=clinic.widget).status_code == 404
+    assert harness.client.post("/v1/chat", json=body, headers=clinic.secret).status_code == 200
