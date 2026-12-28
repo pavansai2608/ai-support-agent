@@ -1,7 +1,9 @@
 """Real calls to the outside services. Each is skipped without its keys."""
 
 import asyncio
+import functools
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -18,7 +20,19 @@ from backend.settings import get_settings
 pytestmark = pytest.mark.e2e
 
 
-@pytest.mark.anyio
+def own_loop(test):
+    """The browser tests leave an event loop running in this thread, so each test here runs its
+    own loop in another one."""
+
+    @functools.wraps(test)
+    def run():
+        with ThreadPoolExecutor(max_workers=1) as thread:
+            thread.submit(asyncio.run, test()).result()
+
+    return run
+
+
+@own_loop
 async def test_live_google_calendar():
     settings = get_settings()
     if not (settings.google_service_account_file and settings.google_calendar_id):
@@ -34,7 +48,7 @@ async def test_live_google_calendar():
     assert busy and busy[0][0] <= start
 
 
-@pytest.mark.anyio
+@own_loop
 async def test_live_razorpay_payment_link():
     settings = get_settings()
     secret = settings.razorpay_key_secret.get_secret_value()
@@ -45,7 +59,7 @@ async def test_live_razorpay_payment_link():
     assert link.id.startswith("plink_") and link.url.startswith("https://")
 
 
-@pytest.mark.anyio
+@own_loop
 async def test_live_whatsapp_reply():
     settings = get_settings()
     token = settings.whatsapp_access_token.get_secret_value()
@@ -59,7 +73,7 @@ async def test_live_whatsapp_reply():
     await WhatsAppCloud(token, 15).send_text(number, {"to": recipient}, "Test message")
 
 
-@pytest.mark.anyio
+@own_loop
 async def test_live_langsmith_trace():
     settings = get_settings()
     client = build_tracer(settings)
