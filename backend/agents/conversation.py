@@ -8,6 +8,7 @@ from sqlalchemy import select
 from backend.agents.graph import run_agents
 from backend.agents.state import ChatState
 from backend.db.models import Conversation, Message, Tenant
+from backend.guardrails.pii import contact_details, mask
 from backend.services import Services
 
 
@@ -61,13 +62,16 @@ async def reply_to(
     started = time.perf_counter()
     conversation_id = await open_conversation(services, tenant.id, conversation_id, channel)
     history = await load_history(services, tenant.id, conversation_id)
+    # From here on only the placeholders are used; the real values go to ticket fields.
+    masked = mask(message)
     state = await run_agents(
         services,
         ChatState(
             tenant_id=tenant.id,
             business=tenant.name,
             conversation_id=conversation_id,
-            message=message,
+            message=masked.text,
+            contact=contact_details(masked),
             history=history,
         ),
     )
@@ -78,7 +82,7 @@ async def reply_to(
         "route": state["route"],
     }
     async with services.sessions() as session:
-        session.add(Message(role="user", content=message, **shared))
+        session.add(Message(role="user", content=masked.text, **shared))
         await session.flush()
         session.add(
             Message(

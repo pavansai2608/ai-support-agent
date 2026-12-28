@@ -1,6 +1,6 @@
 """Answers from the business's documents."""
 
-from backend.agents.messages import GREETING, UNANSWERED, fixed
+from backend.agents.messages import GREETING, REFUSAL, UNANSWERED, fixed
 from backend.agents.state import ChatState
 from backend.rag.answer import answer_question
 from backend.services import Services
@@ -33,3 +33,7 @@ async def answer_from_documents(services: Services, state: ChatState) -> ChatSta
 
 async def greet(services: Services, state: ChatState) -> ChatState:
     return {"reply": fixed(GREETING, state["language"]), "answered": True, "citations": []}
+
+
+async def refuse(services: Services, state: ChatState) -> ChatState:
+    return {"reply": fixed(REFUSAL, state["language"]), "answered": False, "citations": []}

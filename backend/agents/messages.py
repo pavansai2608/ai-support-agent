@@ -22,13 +22,31 @@ UNANSWERED = {
 }
 
 HANDOFF = {
-    "en": "I have passed this to our team. Your reference is {ticket}. Someone will contact you.",
-    "hi": "मैंने यह हमारी टीम को भेज दिया है। आपका रेफ़रेंस {ticket} है। कोई आपसे संपर्क करेगा।",
+    "en": "I have passed this to our team. Your reference is {ticket}. "
+    "If you have not already, please send your phone number or email so they can reach you.",
+    "hi": "मैंने यह हमारी टीम को भेज दिया है। आपका रेफ़रेंस {ticket} है। "
+    "अगर नहीं भेजा है, तो कृपया अपना फ़ोन नंबर या ईमेल भेजें।",
     "hi-latin": "Maine yeh hamari team ko bhej diya hai. Aapka reference {ticket} hai. "
-    "Koi aapse sampark karega.",
-    "te": "దీన్ని మా బృందానికి పంపాను. మీ రిఫరెన్స్ {ticket}. మా వారు మిమ్మల్ని సంప్రదిస్తారు.",
+    "Agar nahi bheja hai, to apna phone number ya email bhejiye.",
+    "te": "దీన్ని మా బృందానికి పంపాను. మీ రిఫరెన్స్ {ticket}. ఇంకా పంపకపోతే, దయచేసి మీ ఫోన్ నంబర్ లేదా ఈమెయిల్ పంపండి.",
     "te-latin": "Deenni maa team ki pampanu. Mee reference {ticket}. "
-    "Maa vaaru mimmalni sampradistaru.",
+    "Inka pampakapothe, mee phone number leda email pampandi.",
+}
+
+CONTACT_NOTED = {
+    "en": "Thank you. I have added that to your request {ticket}.",
+    "hi": "धन्यवाद। मैंने यह आपके अनुरोध {ticket} में जोड़ दिया है।",
+    "hi-latin": "Dhanyavaad. Maine yeh aapke request {ticket} mein jod diya hai.",
+    "te": "ధన్యవాదాలు. దీన్ని మీ అభ్యర్థన {ticket} లో చేర్చాను.",
+    "te-latin": "Dhanyavaadalu. Deenni mee request {ticket} lo cherchanu.",
+}
+
+REFUSAL = {
+    "en": "I can't help with that. I can answer questions about this business.",
+    "hi": "मैं इसमें मदद नहीं कर सकता। मैं इस व्यवसाय से जुड़े सवालों के जवाब दे सकता हूँ।",
+    "hi-latin": "Main ismein madad nahi kar sakta. Is business ke baare mein poochiye.",
+    "te": "దీనిలో నేను సహాయం చేయలేను. ఈ వ్యాపారం గురించిన ప్రశ్నలకు సమాధానం ఇవ్వగలను.",
+    "te-latin": "Deenilo nenu sahayam cheyalenu. Ee business gurinchi adagandi.",
 }
 
 

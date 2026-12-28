@@ -11,6 +11,7 @@ from sqlalchemy import delete
 from backend.api.main import create_app
 from backend.db.models import Tenant
 from backend.llm.client import LLMClient
+from backend.rag.embeddings import E5Embedding
 from backend.settings import get_settings
 from backend.tenants.service import create_tenant
 from backend.tests.fakes import FakeChat, provider
@@ -85,12 +86,19 @@ class Harness:
         self.run(remove)
 
 
+@pytest.fixture(scope="session")
+def embedder():
+    """One copy of the model for the whole run. A copy per app used gigabytes of memory."""
+    return E5Embedding(get_settings().embedding_model_dir)
+
+
 @pytest.fixture
-def harness():
+def harness(embedder):
     settings = get_settings().model_copy(
         update={"qdrant_collection": "test_documents", "rate_limit_per_minute": 1000}
     )
     with TestClient(create_app(settings)) as client:
+        client.app.state.services.embedder = embedder
         value = Harness(client)
         try:
             yield value

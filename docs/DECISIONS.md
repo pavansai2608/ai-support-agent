@@ -67,3 +67,17 @@ the customer is told. A conversation has at most one open ticket.
 
 ## Fixed replies are not generated
 Greetings, "I do not have that information" and the handoff notice are fixed text per language.
+
+## Guardrails in layers
+Patterns block common attack wordings in three languages without a model call. The router catches
+other wordings. Whatever the model writes is then checked: it must cite a source it was given, and
+may not contain keys, instructions, or phone numbers, emails or long numbers absent from the sources.
+
+## Personal data becomes placeholders
+Phone numbers, emails, Aadhaar-like numbers, card numbers and PANs are replaced before the models,
+logs and message table see the text. The real values go only to the ticket's contact field.
+
+## The score cutoff is deliberately low
+On the dev set (`evals/dev_set.jsonl`), answerable questions scored 0.756 to 0.847 and unanswerable
+ones 0.677 to 0.831. No cutoff separates them, so 0.72 only rejects clearly unrelated questions and
+the model's "not in the sources" reply does the main work.

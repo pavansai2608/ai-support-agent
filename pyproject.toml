@@ -45,6 +45,7 @@ select = ["E", "F", "I", "UP", "B", "S", "ASYNC"]
 
 [tool.ruff.lint.per-file-ignores]
 "backend/tests/**" = ["S101", "S105", "S106", "S603", "S607"]
+"backend/guardrails/injection.py" = ["E501"]  # one pattern per line
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]

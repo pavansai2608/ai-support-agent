@@ -44,6 +44,9 @@ def agents(monkeypatch):
 
     english = Language("en", latin=True)
     answer = {"reply": "ok", "answered": True, "citations": []}
+    monkeypatch.setattr(graph, "check_input", stub("input_check", {"route": "continue"}))
+    monkeypatch.setattr(graph, "refuse", stub("refusal", answer | {"reply": "no"}))
+    monkeypatch.setattr(graph, "hand_over_unanswered", stub("unanswered", answer))
     monkeypatch.setattr(
         graph, "route_message", stub("route", {"route": "faq", "language": english})
     )
@@ -58,7 +61,7 @@ def agents(monkeypatch):
 async def test_the_supervisor_runs_exactly_the_chosen_agent(agents, route):
     agents.behaviour["route"] = [{"route": route, "language": Language("en", latin=True)}]
     await graph.run_agents(make_services(), STATE)
-    assert agents.ran == ["route", route]
+    assert agents.ran == ["input_check", "route", route]
 
 
 @pytest.mark.anyio
@@ -67,16 +70,20 @@ async def test_search_database_error_is_retried_once(agents):
     agents.behaviour["faq"] = [ResponseHandlingException(OSError()), ok]
     result = await graph.run_agents(make_services(), STATE)
     assert result["reply"] == "second try"
-    assert agents.ran == ["route", "faq", "faq"]
+    assert agents.ran == ["input_check", "route", "faq", "faq"]
 
 
 @pytest.mark.anyio
 @pytest.mark.parametrize(
     ("node", "problem", "expected"),
     [
-        ("faq", ResponseHandlingException(OSError()), ["route", "faq", "faq", "handoff"]),
-        ("faq", LLMUnavailable(), ["route", "faq", "handoff"]),
-        ("route", LLMUnavailable(), ["route", "handoff"]),
+        (
+            "faq",
+            ResponseHandlingException(OSError()),
+            ["input_check", "route", "faq", "faq", "handoff"],
+        ),
+        ("faq", LLMUnavailable(), ["input_check", "route", "faq", "handoff"]),
+        ("route", LLMUnavailable(), ["input_check", "route", "handoff"]),
     ],
 )
 async def test_failures_end_with_a_person(agents, node, problem, expected):
@@ -88,9 +95,9 @@ async def test_failures_end_with_a_person(agents, node, problem, expected):
 
 @pytest.mark.anyio
 async def test_step_limit_stops_the_graph(agents):
-    result = await graph.run_agents(make_services(steps=1), STATE)
+    result = await graph.run_agents(make_services(steps=2), STATE)
     assert result["reply"] == "ticket"
-    assert agents.ran == ["route", "handoff"]
+    assert agents.ran == ["input_check", "route", "handoff"]
 
 
 @pytest.mark.anyio
@@ -132,3 +139,26 @@ async def test_router_accepts_only_known_routes(reply, route):
     services = SimpleNamespace(router_llm=Model())
     state = STATE | {"business": "Clinic", "history": []}
     assert (await router.route_message(services, state))["route"] == route
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("route", ["off_topic", "unsafe"])
+async def test_refused_routes_never_reach_the_documents(agents, route):
+    agents.behaviour["route"] = [{"route": route, "language": Language("en", latin=True)}]
+    result = await graph.run_agents(make_services(), STATE)
+    assert result["reply"] == "no"
+    assert agents.ran == ["input_check", "route", "refusal"]
+
+
+@pytest.mark.anyio
+async def test_blocked_input_reaches_no_model(agents):
+    agents.behaviour["input_check"] = [{"route": "blocked", "language": Language("en", latin=True)}]
+    await graph.run_agents(make_services(), STATE)
+    assert agents.ran == ["input_check", "refusal"]
+
+
+@pytest.mark.anyio
+async def test_unanswered_question_goes_to_a_person(agents):
+    agents.behaviour["faq"] = [{"reply": "?", "answered": False, "citations": []}]
+    await graph.run_agents(make_services(), STATE)
+    assert agents.ran == ["input_check", "route", "faq", "unanswered"]

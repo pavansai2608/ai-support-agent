@@ -83,6 +83,7 @@ class E5Embedding(BaseEmbedding):
         return await asyncio.to_thread(self._get_text_embeddings, texts)
 
 
+@lru_cache  # each copy takes about 300 MB, so one per process
 def load_tokenizer(directory: str) -> Tokenizer:
     tokenizer = Tokenizer.from_file(str(require_model(directory) / "tokenizer.json"))
     tokenizer.no_truncation()

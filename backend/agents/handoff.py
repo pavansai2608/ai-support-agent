@@ -4,7 +4,7 @@ import uuid
 
 from sqlalchemy import select
 
-from backend.agents.messages import HANDOFF, fixed
+from backend.agents.messages import HANDOFF, UNANSWERED, fixed
 from backend.agents.state import ChatState
 from backend.db.models import Ticket
 from backend.services import Services
@@ -30,6 +30,7 @@ async def open_ticket(services: Services, state: ChatState, reason: str) -> uuid
                 conversation_id=state["conversation_id"],
                 reason=reason,
                 summary=(state.get("english_query") or state["message"])[:1000],
+                contact=state.get("contact"),
             )
             session.add(ticket)
             await session.commit()
@@ -46,3 +47,10 @@ async def hand_over(
         "citations": [],
         "ticket_id": ticket_id,
     }
+
+
+async def hand_over_unanswered(services: Services, state: ChatState) -> ChatState:
+    """The documents do not answer: say so honestly, then pass the question to a person."""
+    result = await hand_over(services, state, "not answered by the documents")
+    admission = fixed(UNANSWERED, state["language"])
+    return result | {"reply": f"{admission} {result['reply']}", "answered": False}

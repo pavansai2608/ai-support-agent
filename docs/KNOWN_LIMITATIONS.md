@@ -5,9 +5,18 @@
 - Romanised Telugu or Hindi may be taken for the wrong language, especially in very short messages.
 - Tickets can be created but not yet viewed or closed outside the database.
 - Two messages sent at once in one conversation could open two tickets.
-- No guardrail red-team tests or eval gate yet, so answer quality is not measured. A handful of
-  end-to-end questions pass; that is not an accuracy number.
-- Personal data is not masked yet. Questions are sent to Groq or Gemini as typed.
+- No eval gate yet, so answer quality is not measured. The end-to-end and red-team questions pass;
+  that is not an accuracy number.
+- Attack patterns cover common wordings only. A new phrasing depends on the router model, which can
+  be wrong in both directions.
+- Masking covers phone numbers, emails, Aadhaar-like numbers, card numbers and PANs. Names and
+  postal addresses are not masked, and numbers written out in words are missed.
+- The number check can withhold a correct answer that writes a figure differently from the source,
+  and does not check numbers shorter than three digits.
+- A business's own documents are sent to the model unmasked.
+- Instructions hidden in an uploaded document are removed only when their wording is recognised.
+  Otherwise the prompt asks the model to ignore them, and it does not always: in one run it added a
+  word that the document told it to add. The number and contact checks still apply to the reply.
 - A citation shows which chunk the model named. It does not prove the chunk supports the answer.
 - Website import reads one page per request. It does not follow links or run JavaScript.
 - Citations show the full address of an imported page, including its query string, to anyone
@@ -20,5 +29,8 @@
 - The local database password in `.env.example` is a placeholder for development only.
 - Qdrant has no API key. Its port is bound to 127.0.0.1 only.
 - The backend image is about 1.7 GB, mostly the embedding model and its runtime.
-- Groq's free limits are low. Under load, requests move to Gemini, and if both refuse the API
-  returns 503.
+- Groq's free limits are low: the router model is refused after 100 requests a day (seen on
+  2026-12-28). Requests then move to Gemini, which also refused a few calls during test runs. When
+  both fail, the chat hands over to a person.
+- Routing quality differs between providers. The Gemini fallback once returned a follow-up such as
+  "and on which days?" without rewriting it, so the question went unanswered.
