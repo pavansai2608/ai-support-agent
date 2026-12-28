@@ -1,0 +1,56 @@
+"""Builds the chat model for each configured provider."""
+
+from dataclasses import dataclass
+
+from langchain_core.language_models import BaseChatModel
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
+
+from backend.settings import Settings
+
+
+@dataclass
+class Provider:
+    name: str
+    model: str
+    chat: BaseChatModel
+
+
+def _groq(settings: Settings) -> Provider | None:
+    key = settings.groq_api_key.get_secret_value()
+    if not key:
+        return None
+    chat = ChatGroq(
+        model=settings.groq_model,
+        api_key=key,
+        temperature=0,
+        max_tokens=settings.llm_max_tokens,
+        timeout=settings.llm_timeout_seconds,
+        max_retries=settings.llm_max_retries,
+        reasoning_effort="low",
+        model_kwargs={"response_format": {"type": "json_object"}},
+    )
+    return Provider("groq", settings.groq_model, chat)
+
+
+def _gemini(settings: Settings) -> Provider | None:
+    key = settings.gemini_api_key.get_secret_value()
+    if not key:
+        return None
+    chat = ChatGoogleGenerativeAI(
+        model=settings.gemini_model,
+        api_key=key,
+        temperature=0,
+        max_tokens=settings.llm_max_tokens,
+        timeout=settings.llm_timeout_seconds,
+        retries=settings.llm_max_retries,
+        thinking_level="low",
+        response_mime_type="application/json",
+    )
+    return Provider("gemini", settings.gemini_model, chat)
+
+
+def build_providers(settings: Settings) -> list[Provider]:
+    builders = {"groq": _groq, "gemini": _gemini}
+    built = [builders[name](settings) for name in settings.llm_providers.split(",")]
+    return [provider for provider in built if provider is not None]
