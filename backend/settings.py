@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     embedding_model_dir: str = "models_cache/e5-small"
     qdrant_collection: str = "documents"
     retrieval_top_k: int = 4
+    # Chosen with evals/tune_cutoff.py on the dev set.
+    retrieval_min_score: float = 0.72
 
     # LLM providers, tried in this order
     llm_providers: str = "groq,gemini"
@@ -44,7 +46,7 @@ class Settings(BaseSettings):
     groq_router_model: str = "openai/gpt-oss-20b"
 
     # Agent
-    agent_step_limit: int = 5
+    agent_step_limit: int = 8
     agent_timeout_seconds: float = 45.0
     history_messages: int = 6
 

@@ -120,4 +120,6 @@ class Ticket(Base):
     reason: Mapped[str] = mapped_column(String(40))
     summary: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(10), default="open")
+    # Real phone numbers or email addresses the customer gave, so staff can reach them.
+    contact: Mapped[str | None] = mapped_column(String(500))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())

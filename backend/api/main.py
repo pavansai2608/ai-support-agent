@@ -14,6 +14,7 @@ from backend.api.rate_limit import RateLimiter
 from backend.db.engine import build_engine, ping_database
 from backend.db.models import Document
 from backend.db.session import SessionFactory, build_session_factory
+from backend.guardrails.logs import setup_logging
 from backend.llm.client import LLMClient
 from backend.llm.providers import build_providers
 from backend.rag.embeddings import E5Embedding, load_tokenizer
@@ -66,10 +67,7 @@ def build_services(settings: Settings, sessions: SessionFactory, qdrant) -> Serv
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
-    logging.basicConfig(
-        level=settings.log_level.upper(),
-        format="%(asctime)s %(levelname)s %(name)s %(message)s",
-    )
+    setup_logging(settings.log_level)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
