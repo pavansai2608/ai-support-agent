@@ -18,4 +18,5 @@ class Services:
     vectors: TenantVectorStore
     embedder: BaseEmbedding
     llm: LLMClient
+    router_llm: LLMClient
     tokenize: Callable[[str], list]

@@ -1,0 +1,48 @@
+"""Passes a conversation to a person by opening a ticket."""
+
+import uuid
+
+from sqlalchemy import select
+
+from backend.agents.messages import HANDOFF, fixed
+from backend.agents.state import ChatState
+from backend.db.models import Ticket
+from backend.services import Services
+
+
+def reference(ticket_id: uuid.UUID) -> str:
+    return ticket_id.hex[:8].upper()
+
+
+async def open_ticket(services: Services, state: ChatState, reason: str) -> uuid.UUID:
+    """One open ticket per conversation: asking twice does not create a second one."""
+    async with services.sessions() as session:
+        ticket = await session.scalar(
+            select(Ticket).where(
+                Ticket.tenant_id == state["tenant_id"],
+                Ticket.conversation_id == state["conversation_id"],
+                Ticket.status == "open",
+            )
+        )
+        if ticket is None:
+            ticket = Ticket(
+                tenant_id=state["tenant_id"],
+                conversation_id=state["conversation_id"],
+                reason=reason,
+                summary=(state.get("english_query") or state["message"])[:1000],
+            )
+            session.add(ticket)
+            await session.commit()
+        return ticket.id
+
+
+async def hand_over(
+    services: Services, state: ChatState, reason: str = "needs a person"
+) -> ChatState:
+    ticket_id = await open_ticket(services, state, reason)
+    return {
+        "reply": fixed(HANDOFF, state["language"], ticket=reference(ticket_id)),
+        "answered": True,
+        "citations": [],
+        "ticket_id": ticket_id,
+    }
