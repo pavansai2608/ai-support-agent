@@ -9,6 +9,7 @@ import json
 import logging
 import time
 import uuid
+from contextvars import ContextVar
 
 from sqlalchemy.exc import IntegrityError
 
@@ -18,6 +19,11 @@ from backend.llm.pricing import cost_usd
 from backend.llm.providers import Provider
 
 logger = logging.getLogger(__name__)
+
+# The conversation being answered, so that each call's cost can be counted against it.
+current_conversation: ContextVar[uuid.UUID | None] = ContextVar(
+    "current_conversation", default=None
+)
 
 
 class LLMUnavailable(Exception):
@@ -135,6 +141,7 @@ class LLMClient:
                 LLMCall(
                     tenant_id=tenant_id,
                     purpose=purpose,
+                    conversation_id=current_conversation.get(),
                     provider=provider.name,
                     model=provider.model,
                     input_tokens=input_tokens,

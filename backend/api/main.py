@@ -9,7 +9,17 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import update
 
-from backend.api import bookings, chat, documents, health, voice, webhooks, whatsapp
+from backend.api import (
+    bookings,
+    chat,
+    dashboard,
+    documents,
+    health,
+    staff,
+    voice,
+    webhooks,
+    whatsapp,
+)
 from backend.api.rate_limit import RateLimiter
 from backend.db.engine import build_engine, ping_database
 from backend.db.models import Document
@@ -151,4 +161,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(webhooks.router)
     app.include_router(whatsapp.router)
     app.include_router(voice.router)
+    app.include_router(staff.router)
+    app.include_router(dashboard.router)
     return app

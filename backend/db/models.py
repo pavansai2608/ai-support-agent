@@ -49,6 +49,19 @@ class StaffUser(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
+class StaffSession(Base):
+    """A signed-in member of staff. Only a hash of the token is stored."""
+
+    __tablename__ = "staff_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[uuid.UUID] = tenant_column()
+    staff_user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("staff_users.id", ondelete="CASCADE"), index=True
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class Document(Base):
     __tablename__ = "documents"
 
@@ -70,6 +83,10 @@ class LLMCall(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
     tenant_id: Mapped[uuid.UUID] = tenant_column()
     purpose: Mapped[str] = mapped_column(String(30))
+    # The conversation this call was made for, when it was made for one.
+    conversation_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("conversations.id", ondelete="SET NULL"), index=True
+    )
     provider: Mapped[str] = mapped_column(String(20))
     model: Mapped[str] = mapped_column(String(100))
     input_tokens: Mapped[int] = mapped_column(default=0)

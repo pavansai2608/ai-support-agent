@@ -9,6 +9,7 @@ from backend.agents.graph import run_agents
 from backend.agents.state import ChatState
 from backend.db.models import Conversation, Message, Tenant
 from backend.guardrails.pii import contact_details, mask
+from backend.llm.client import current_conversation
 from backend.services import Services
 
 
@@ -90,19 +91,23 @@ async def reply_to(
     history = await load_history(services, tenant.id, conversation_id)
     # From here on only the placeholders are used; the real values go to ticket fields.
     masked = mask(message)
-    state = await run_agents(
-        services,
-        ChatState(
-            tenant_id=tenant.id,
-            business=tenant.name,
-            conversation_id=conversation_id,
-            message=masked.text,
-            contact=contact_details(masked),
-            history=history,
-            channel=channel,
-            sender=sender or "",
-        ),
-    )
+    token = current_conversation.set(conversation_id)
+    try:
+        state = await run_agents(
+            services,
+            ChatState(
+                tenant_id=tenant.id,
+                business=tenant.name,
+                conversation_id=conversation_id,
+                message=masked.text,
+                contact=contact_details(masked),
+                history=history,
+                channel=channel,
+                sender=sender or "",
+            ),
+        )
+    finally:
+        current_conversation.reset(token)
     shared = {
         "tenant_id": tenant.id,
         "conversation_id": conversation_id,

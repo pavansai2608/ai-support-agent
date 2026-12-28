@@ -9,6 +9,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from backend.db.models import Tenant
 from backend.services import Services
 from backend.tenants.service import find_by_api_key, find_by_widget_key
+from backend.tenants.sessions import find_by_session_token
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -17,6 +18,7 @@ bearer = HTTPBearer(auto_error=False)
 class Caller:
     tenant: Tenant
     is_secret: bool  # False for the public widget key, which may only chat
+    is_staff: bool = False  # signed in on the dashboard
 
 
 def get_services(request: Request) -> Services:
@@ -40,19 +42,25 @@ async def get_caller(
 ) -> Caller:
     key = credentials.credentials if credentials else ""
     tenant = None
-    is_secret = key.startswith("sk_")
-    if key.startswith(("sk_", "pk_")) and len(key) <= 100:
-        find = find_by_api_key if is_secret else find_by_widget_key
+    is_staff = key.startswith("st_")
+    is_secret = is_staff or key.startswith("sk_")
+    if key.startswith(("sk_", "pk_", "st_")) and len(key) <= 100:
+        find = find_by_widget_key
+        if is_staff:
+            find = find_by_session_token
+        elif is_secret:
+            find = find_by_api_key
         async with services.sessions() as session:
             tenant = await find(session, key)
     if tenant is None:
         limit_by_address(request, "bad-key")  # slows down guessing
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing or unknown API key")
-    return Caller(tenant, is_secret)
+    return Caller(tenant, is_secret, is_staff)
 
 
 def rate_limited(request: Request, caller: Annotated[Caller, Depends(get_caller)]) -> Caller:
-    if not request.app.state.limiter.allow(f"{caller.tenant.id}:{caller.is_secret}"):
+    kind = "staff" if caller.is_staff else caller.is_secret
+    if not request.app.state.limiter.allow(f"{caller.tenant.id}:{kind}"):
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many requests, try again soon")
     return caller
 
@@ -65,3 +73,12 @@ def require_secret_key(caller: Annotated[Caller, Depends(rate_limited)]) -> Call
 
 ChatCaller = Annotated[Caller, Depends(rate_limited)]
 AdminCaller = Annotated[Caller, Depends(require_secret_key)]
+
+
+def require_staff(caller: Annotated[Caller, Depends(rate_limited)]) -> Caller:
+    if not caller.is_staff:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Sign in to see this")
+    return caller
+
+
+StaffCaller = Annotated[Caller, Depends(require_staff)]

@@ -83,6 +83,7 @@ class Settings(BaseSettings):
     max_web_page_kb: int = 2048
     web_fetch_timeout_seconds: float = 15.0
     rate_limit_per_minute: int = 30
+    staff_session_hours: int = 12
 
     @field_validator("cors_origins")
     @classmethod
