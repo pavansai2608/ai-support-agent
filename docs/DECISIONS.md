@@ -130,3 +130,15 @@ first: a wrong fee is wrong whatever the judge says.
 ## The eval stops rather than guess
 If any model call is refused, the run reports nothing and fails. A score from a run that was partly
 answered by the fallback, or partly not answered, would mean nothing.
+
+## Staff sign-in uses server-side sessions
+A random token, stored only as a hash, with an expiry. Signing out deletes it, which a signed
+token could not do. The web server keeps it in an HttpOnly cookie and calls the API itself, so
+browser scripts never hold it and the API needs no cross-origin cookies.
+
+## Signing in and out loads a fresh page
+Next.js keeps pages already visited, hidden, in the document. A browser test found one business's
+phone numbers still there after another signed in on the same tab. A full load drops them.
+
+## Cost is tied to a conversation when the call is made
+The conversation's id is held for the length of one reply and written on every model call in it.

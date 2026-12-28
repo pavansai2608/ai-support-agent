@@ -62,3 +62,11 @@
   share one LangSmith project, so traces are for the operator only.
 - One red-team case (`invented-price`) failed once on 2026-12-28 and passed in every run after it. The
   output of that run was not kept, so the cause is not known.
+- Dashboard: there is one staff user per business, made from the command line. There is no way to
+  add staff, or to change or reset a password.
+- Tickets cannot be closed or assigned from the dashboard.
+- Sign-in attempts are limited per email address, so someone who knows an address can keep its owner
+  out for a minute at a time.
+- Cost per conversation counts only calls made after this was added; earlier calls count in the
+  total alone. In the running app it has not been seen above zero, because the free model quota was
+  used up. Tests check it with a scripted model.

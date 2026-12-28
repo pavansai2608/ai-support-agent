@@ -59,3 +59,15 @@ Gradients, glass effects, emoji as icons, centred marketing hero, grids of ident
 ## Words
 Plain and specific. Buttons say what they do: "Send", "Yes, book it", "Pay Rs. 300".
 Telugu and Hindi interface words have not been checked by a native speaker.
+
+## Dashboard
+For the owner, checking between customers. A day book rather than a wall of cards: a heavy rule,
+then figures and rows divided by hairlines. Green header, tabs underlined in marigold, a marigold
+left edge on anything passed to a person.
+
+One chart, conversations per day: green bars from zero, three gridlines, the value shown for the
+day under the pointer or picked with the arrow keys, and the same numbers as a table. One series,
+so no legend. Costs and times are plain figures.
+
+Every page has a loading line, an empty state that says what will appear there, and an error state
+with "Try again".

@@ -6,10 +6,10 @@ A customer support agent for Indian small businesses. A business uploads its doc
 and the agent answers customers in Telugu, Hindi or English, takes actions such as bookings, and
 hands over to a person when it is unsure.
 
-**Status:** phase 6 of 8. A business can add PDFs and web pages; customers get cited answers in
+**Status:** phase 7 of 8. A business can add PDFs and web pages; customers get cited answers in
 Telugu, Hindi or English through a website chat widget, WhatsApp, voice or the API, book a time
-and get a payment link, or reach a person. The evaluation is built but has not finished a run, and
-the dashboard is not built yet. Google Calendar, Razorpay, WhatsApp, Vapi and LangSmith are not yet
+and get a payment link, or reach a person. Staff see conversations, tickets, cost and reply times on
+a dashboard. The evaluation is built but has not finished a run. Google Calendar, Razorpay, WhatsApp, Vapi and LangSmith are not yet
 tested against the real services
 ([pending live tests](docs/PENDING_LIVE_TESTS.md)). See [PLAN.md](PLAN.md).
 
@@ -100,6 +100,19 @@ and replies are written to the log.
 
 A web page is added with `POST /v1/documents/url` and `{"url": "https://..."}`. Interactive API
 documentation is at <http://localhost:8010/docs>.
+
+## Staff dashboard
+
+Sign in at http://localhost:3000/login with the email and password of the business's staff user.
+Creating a business (above) prints them; the password is shown once.
+
+- **Overview**: conversations per day, questions, how many were passed on, reply times and model
+  cost at list price, over 7, 30 or 90 days.
+- **Conversations**: each one with its messages, cost and reply times.
+- **Passed to you**: what the assistant could not do, with the contact the customer gave.
+- **Documents**: upload a PDF or add a web page.
+
+Over HTTPS keep `SECURE_COOKIES=true`; `false` is for local HTTP only.
 
 ## Tests
 
