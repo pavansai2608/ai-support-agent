@@ -53,7 +53,8 @@ def test_one_business_cannot_read_anothers_documents(harness):
     # Nothing to search yet, so the model is not called at all.
     body = ask(harness, shop.secret, "What is the dentist's consultation fee?").json()
     assert (body["answered"], body["citations"]) == (False, [])
-    assert body["reply"] == "I do not have that information."
+    assert body["reply"].startswith("I do not have that information.")
+    assert body["ticket"]
     assert harness.chat.calls == []  # the answering model was never called
 
     harness.upload(shop, "synthetic_clothing_shop.pdf")
