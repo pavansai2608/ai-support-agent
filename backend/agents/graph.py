@@ -13,6 +13,7 @@ from functools import partial
 from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import RetryPolicy
+from langsmith import tracing_context
 from qdrant_client.http.exceptions import ResponseHandlingException
 
 from backend.agents.booking import book
@@ -73,9 +74,16 @@ async def run_agents(services: Services, state: ChatState) -> ChatState:
     settings = services.settings
     try:
         async with asyncio.timeout(settings.agent_timeout_seconds):
-            return await build_graph(services).ainvoke(
-                state, config={"recursion_limit": settings.agent_step_limit}
-            )
+            # Tracing is switched off without our own client, so that LANGSMITH_* variables alone
+            # can never upload anything unmasked.
+            with tracing_context(
+                enabled=services.tracer is not None,
+                client=services.tracer,
+                project_name=settings.langsmith_project,
+            ):
+                return await build_graph(services).ainvoke(
+                    state, config={"recursion_limit": settings.agent_step_limit}
+                )
     except (LLMUnavailable, ResponseHandlingException, GraphRecursionError, TimeoutError) as error:
         logger.warning("agents failed (%s), handing over to a person", type(error).__name__)
         fallback: ChatState = state | {"route": "handoff", "language": detect(state["message"])}

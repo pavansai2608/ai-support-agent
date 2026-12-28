@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from langsmith import Client as TraceClient
 from llama_index.core.base.embeddings.base import BaseEmbedding
 
 from backend.db.session import SessionFactory
@@ -26,3 +27,4 @@ class Services:
     calendar: GoogleCalendar | None = None  # off until a service account file is set
     payments: Razorpay | FakePayments | None = None  # off until test keys are set
     whatsapp: WhatsAppCloud | FakeWhatsApp | None = None  # off until a token is set
+    tracer: TraceClient | None = None  # off until a LangSmith key is set

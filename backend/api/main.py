@@ -20,6 +20,7 @@ from backend.integrations.payments import FakePayments, Razorpay
 from backend.integrations.whatsapp import FakeWhatsApp, WhatsAppCloud
 from backend.llm.client import LLMClient
 from backend.llm.providers import build_providers
+from backend.observability.tracing import build_tracer
 from backend.rag.embeddings import E5Embedding, load_tokenizer
 from backend.rag.vector_store import TenantVectorStore, build_qdrant_client, ping_qdrant
 from backend.services import Services
@@ -85,6 +86,7 @@ def build_services(settings: Settings, sessions: SessionFactory, qdrant) -> Serv
         calendar=build_calendar(settings),
         payments=build_payments(settings),
         whatsapp=build_whatsapp(settings),
+        tracer=build_tracer(settings),
         settings=settings,
         sessions=sessions,
         vectors=TenantVectorStore(qdrant, settings.qdrant_collection),

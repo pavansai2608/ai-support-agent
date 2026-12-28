@@ -71,6 +71,10 @@ class Settings(BaseSettings):
     whatsapp_test_recipient: str = ""  # used by the live test
     # Local testing only: log replies instead of sending them.
     fake_whatsapp: bool = False
+    # Tracing is on when a key is set.
+    langsmith_api_key: SecretStr = SecretStr("")
+    langsmith_project: str = "support-agent"
+    langsmith_api_url: str = ""  # leave empty for the default region
     vapi_webhook_secret: SecretStr = SecretStr("")  # Vapi sends it on every request
 
     # Limits
