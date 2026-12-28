@@ -1,0 +1,90 @@
+"""A running app on the real Postgres, Qdrant and embedding model, with a fake LLM."""
+
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import delete
+
+from backend.api.main import create_app
+from backend.db.models import Tenant
+from backend.llm.client import LLMClient
+from backend.settings import get_settings
+from backend.tenants.service import create_tenant
+from backend.tests.fakes import FakeChat, provider
+
+DOCUMENTS = Path("evals/documents")
+REPLY = '{"answerable": true, "answer": "Here it is.", "citations": [1]}'
+
+
+@dataclass
+class Business:
+    id: uuid.UUID
+    secret: dict[str, str]  # request headers
+    widget: dict[str, str]
+
+
+class Harness:
+    def __init__(self, client: TestClient) -> None:
+        self.client = client
+        self.services = client.app.state.services
+        self.created: list[uuid.UUID] = []
+        self.chat = FakeChat(REPLY)
+        self.use_chat(self.chat)
+
+    def use_chat(self, chat: FakeChat) -> None:
+        self.chat = chat
+        self.services.llm = LLMClient([provider("groq", chat)], self.services.sessions, 5)
+
+    def run(self, function, *args):
+        return self.client.portal.call(function, *args)
+
+    def business(self, name: str) -> Business:
+        slug = f"test-{uuid.uuid4().hex[:12]}"
+
+        async def create():
+            async with self.services.sessions() as session:
+                return await create_tenant(
+                    session, name, slug, f"{slug}@example.com", "a-long-test-password"
+                )
+
+        created = self.run(create)
+        self.created.append(created.tenant.id)
+        return Business(
+            created.tenant.id,
+            {"Authorization": f"Bearer {created.api_key}"},
+            {"Authorization": f"Bearer {created.tenant.widget_key}"},
+        )
+
+    def upload(self, business: Business, name: str) -> dict:
+        """The import runs before the test client returns, so the document is finished."""
+        files = {"file": (name, (DOCUMENTS / name).read_bytes(), "application/pdf")}
+        accepted = self.client.post("/v1/documents/pdf", files=files, headers=business.secret)
+        assert accepted.status_code == 202, accepted.text
+        url = f"/v1/documents/{accepted.json()['id']}"
+        return self.client.get(url, headers=business.secret).json()
+
+    def cleanup(self) -> None:
+        async def remove():
+            for tenant_id in self.created:
+                await self.services.vectors.delete_tenant(tenant_id)
+            async with self.services.sessions() as session:
+                await session.execute(delete(Tenant).where(Tenant.id.in_(self.created)))
+                await session.commit()
+
+        self.run(remove)
+
+
+@pytest.fixture
+def harness():
+    settings = get_settings().model_copy(
+        update={"qdrant_collection": "test_documents", "rate_limit_per_minute": 1000}
+    )
+    with TestClient(create_app(settings)) as client:
+        value = Harness(client)
+        try:
+            yield value
+        finally:
+            value.cleanup()
