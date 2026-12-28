@@ -29,7 +29,19 @@
 - Phone numbers are not verified, so someone could fill the diary with false bookings. Only the
   request rate is limited.
 - One Razorpay account serves every business.
-- Google Calendar and Razorpay have not been called for real yet; see PENDING_LIVE_TESTS.md.
+- Google Calendar, Razorpay, WhatsApp and Vapi have not been called for real yet; see
+  PENDING_LIVE_TESTS.md.
+- Voice has not been tried on a call. Vapi's documentation lists Azure speech recognition for
+  `te-IN` and `hi-IN`; its Google recogniser lists Hindi but not Telugu. Its voice pages do not
+  say which voices speak Telugu or Hindi, so this is unchecked.
+- On a call, a long answer is cut to three sentences, and dates are read as written
+  (29-12-2026). No payment link is sent: a ticket asks staff to send payment details.
+- WhatsApp answers text messages only; anything else gets a request to type the question. Only
+  replies are sent, never the first message, so no message templates are used.
+- A WhatsApp message is marked as received before it is answered. If the backend stops in
+  between, that message goes unanswered.
+- The chat widget's words in Telugu and Hindi have not been checked by a native speaker.
+- The widget keeps the conversation in the browser tab only; closing the tab starts a new one.
 - Service names appear as typed by the business, in every language.
 - Imports and rate limits live in the backend process, so only one backend instance is supported.
   An import interrupted by a restart is marked failed.

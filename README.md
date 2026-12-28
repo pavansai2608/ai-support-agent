@@ -6,16 +6,15 @@ A customer support agent for Indian small businesses. A business uploads its doc
 and the agent answers customers in Telugu, Hindi or English, takes actions such as bookings, and
 hands over to a person when it is unsure.
 
-**Status:** phase 4 of 8. A business can add PDFs and web pages; customers get cited answers in
-Telugu, Hindi or English through the API, book a time and get a payment link, or reach a person.
-The channels, evaluation and dashboard are not built yet. Google Calendar and Razorpay are tested
-only against fakes so far ([pending live tests](docs/PENDING_LIVE_TESTS.md)).
-See [PLAN.md](PLAN.md).
+**Status:** phase 5 of 8. A business can add PDFs and web pages; customers get cited answers in
+Telugu, Hindi or English through a website chat widget, WhatsApp, voice or the API, book a time
+and get a payment link, or reach a person. Evaluation and the dashboard are not built yet. Google
+Calendar, Razorpay, WhatsApp and Vapi are tested only against fakes so far
+([pending live tests](docs/PENDING_LIVE_TESTS.md)). See [PLAN.md](PLAN.md).
 
 ## Architecture
 
-The planned design. Today the API, supervisor, FAQ agent and handoff agent exist; the web page is a
-placeholder.
+The planned design. The admin dashboard does not exist yet.
 
 ```mermaid
 flowchart LR
@@ -79,6 +78,25 @@ curl -X PUT -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" 
 A customer can then write "Book a dentist tomorrow at 5 pm". To try payments without Razorpay
 keys, set `FAKE_PAYMENTS=true` in `.env`; the links it makes do not work.
 
+### Website chat widget
+
+Add the chat to any page with the widget key, and set `CORS_ORIGINS` to include the frontend's
+address:
+
+```html
+<script src="http://localhost:3000/embed.js" data-key="pk_..." defer></script>
+```
+
+A demo clinic page that does this is at `http://localhost:3000/demo?key=pk_...`. The design is
+described in [docs/DESIGN.md](docs/DESIGN.md).
+
+### WhatsApp and voice
+
+The WhatsApp webhook is `/v1/webhooks/whatsapp`; Vapi's custom LLM URL is
+`/v1/voice/<business slug>`. Both need a public address and keys; the steps are in
+[pending live tests](docs/PENDING_LIVE_TESTS.md). Without a Meta account, set `FAKE_WHATSAPP=true`
+and replies are written to the log.
+
 A web page is added with `POST /v1/documents/url` and `{"url": "https://..."}`. Interactive API
 documentation is at <http://localhost:8010/docs>.
 
@@ -104,7 +122,8 @@ uv sync
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 ```
 
-The end-to-end tests need the whole stack running. They call the real models and are skipped,
+The end-to-end tests need the whole stack running, and a browser for the widget tests
+(`uv run playwright install chromium`, once). They call the real models and are skipped,
 with a message, when the keys are missing:
 
 ```bash

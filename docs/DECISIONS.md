@@ -99,3 +99,22 @@ keys are accepted.
 ## Calendar ids are set by the operator
 The service account can see every calendar shared with it. If a business could type its own
 calendar id through the API, it could point at another business's calendar.
+
+## The widget is a page in a frame
+`embed.js` adds only a button. The chat itself is a page served by the frontend inside an iframe,
+so the host website cannot read the conversation and its styles cannot break the chat. It uses
+the public widget key, which can do nothing but chat.
+
+## WhatsApp replies are sent after the webhook answers
+Meta delivers again when a webhook is slow or fails, so the message id is stored, the request is
+answered at once and the reply is worked out afterwards. One sender's messages are answered one
+at a time.
+
+## Voice is a custom LLM behind Vapi
+Vapi handles the call, speech recognition and the voice. For each turn it asks the same agents for
+text, so booking, guardrails and handoff behave as they do in chat. Only the caller's last words
+are taken from the request; history comes from the database.
+
+## Channel numbers are linked by the operator
+Like calendar ids, a business cannot choose its own WhatsApp number id: all numbers deliver to one
+webhook, so it could claim another business's customers.
