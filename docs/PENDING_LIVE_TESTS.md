@@ -44,5 +44,8 @@ Done on 2026-12-28 with a test calendar:
       with no other testing, or let a second run continue the first. So far only
       `--backup` has finished.
 
-## Booking in Hindi
-- [ ] A Hindi booking has not yet passed end to end with a real model. English and Telugu have.
+## Done in CI
+On 2026-12-28, run 52335539111: all 53 live tests passed, including booking in English, Hindi and
+Telugu (with the payment fake). The 4 skipped are the integrations above that had no keys then.
+The repository secrets `GROQ_API_KEY` and `GEMINI_API_KEY` are set; CI skips real-model tests
+without them.
