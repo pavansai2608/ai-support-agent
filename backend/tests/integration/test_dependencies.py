@@ -1,9 +1,6 @@
 """Runs against the real Postgres and Qdrant containers."""
 
 import pytest
-from alembic import command
-from alembic.config import Config
-from alembic.script import ScriptDirectory
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
@@ -18,13 +15,6 @@ def test_health_reaches_postgres_and_qdrant():
     with TestClient(create_app(get_settings())) as client:
         response = client.get("/health")
     assert response.status_code == 200, response.text
-
-
-@pytest.fixture
-def migrated() -> str:
-    config = Config("alembic.ini")
-    command.upgrade(config, "head")
-    return ScriptDirectory.from_config(config).get_current_head()
 
 
 @pytest.mark.anyio

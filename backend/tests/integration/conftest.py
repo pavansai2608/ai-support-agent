@@ -5,6 +5,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
+from alembic.script import ScriptDirectory
 from fastapi.testclient import TestClient
 from sqlalchemy import delete
 
@@ -84,6 +87,14 @@ class Harness:
                 await session.commit()
 
         self.run(remove)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def migrated() -> str:
+    """Every integration test starts from a migrated database, whatever order they run in."""
+    config = Config("alembic.ini")
+    command.upgrade(config, "head")
+    return ScriptDirectory.from_config(config).get_current_head()
 
 
 @pytest.fixture(scope="session")
