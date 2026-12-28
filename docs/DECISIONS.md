@@ -48,3 +48,22 @@ IP, so a name cannot change between the check and the request.
 ## Two kinds of API key
 The secret key manages documents and only its hash is stored. The widget key is public and can
 only ask questions.
+
+## One chat endpoint, one agent graph
+`POST /v1/chat` replaces the phase 1 `/v1/ask`, so every channel goes through the same routing,
+saving and (later) guardrails.
+
+## The router is one small model call
+It returns the route, the language and a standalone English version of the message. The English
+version is used as a second search query and to resolve follow-ups.
+
+## Script first, model second for language
+Telugu and Hindi in their own scripts are recognised in Python. Only text in English letters relies
+on the model's guess.
+
+## Failures hand over to a person
+If the models or the search database fail, or the step or time limit is hit, a ticket is opened and
+the customer is told. A conversation has at most one open ticket.
+
+## Fixed replies are not generated
+Greetings, "I do not have that information" and the handoff notice are fixed text per language.
