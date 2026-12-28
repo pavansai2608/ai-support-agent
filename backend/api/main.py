@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import update
 
-from backend.api import ask, documents, health
+from backend.api import chat, documents, health
 from backend.api.rate_limit import RateLimiter
 from backend.db.engine import build_engine, ping_database
 from backend.db.models import Document
@@ -55,6 +55,11 @@ def build_services(settings: Settings, sessions: SessionFactory, qdrant) -> Serv
         vectors=TenantVectorStore(qdrant, settings.qdrant_collection),
         embedder=E5Embedding(settings.embedding_model_dir),
         llm=LLMClient(providers, sessions, settings.llm_timeout_seconds),
+        router_llm=LLMClient(
+            build_providers(settings, settings.groq_router_model),
+            sessions,
+            settings.llm_timeout_seconds,
+        ),
         tokenize=tokenize,
     )
 
@@ -107,5 +112,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(health.router)
     app.include_router(documents.router)
-    app.include_router(ask.router)
+    app.include_router(chat.router)
     return app
