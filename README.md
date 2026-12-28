@@ -6,12 +6,14 @@ A customer support agent for Indian small businesses. A business uploads its doc
 and the agent answers customers in Telugu, Hindi or English, takes actions such as bookings, and
 hands over to a person when it is unsure.
 
-**Status:** setup only (phase 0 of 8). The services start and report their health. Document search,
-the agents, the channels and the dashboard are not built yet. See [PLAN.md](PLAN.md).
+**Status:** phase 1 of 8. A business can add PDFs and web pages and get cited answers through the
+API. The agents, the channels, guardrail tests, evaluation and the dashboard are not built yet.
+See [PLAN.md](PLAN.md).
 
 ## Architecture
 
-The planned design. Only FastAPI, Postgres, Qdrant and a placeholder Next.js page exist today.
+The planned design. Today only FastAPI, Postgres, Qdrant and document question answering exist;
+the web page is a placeholder.
 
 ```mermaid
 flowchart LR
@@ -33,6 +35,8 @@ Needs Docker, [uv](https://docs.astral.sh/uv/) and Node 24 or newer.
 cp .env.example .env
 ```
 
+Put a `GROQ_API_KEY` and a `GEMINI_API_KEY` in `.env`.
+
 ```bash
 docker compose -f infra/docker-compose.yml up --build
 ```
@@ -40,7 +44,36 @@ docker compose -f infra/docker-compose.yml up --build
 The API health check is at <http://localhost:8010/health> and the web page at
 <http://localhost:3000>. Ports can be changed in `.env`.
 
+## Try it
+
+Create a business. This prints its secret API key, widget key and staff password once.
+
+```bash
+docker compose -f infra/docker-compose.yml exec backend python -m backend.tenants.create --name "Sunrise Family Clinic" --slug sunrise --email owner@example.com
+```
+
+Add a document (`KEY` is the secret key printed above):
+
+```bash
+curl -F "file=@evals/documents/synthetic_clinic.pdf;type=application/pdf" -H "Authorization: Bearer $KEY" http://localhost:8010/v1/documents/pdf
+```
+
+Ask a question:
+
+```bash
+curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"question": "పిల్లల డాక్టర్ ఫీజు ఎంత?"}' http://localhost:8010/v1/ask
+```
+
+A web page is added with `POST /v1/documents/url` and `{"url": "https://..."}`. Interactive API
+documentation is at <http://localhost:8010/docs>.
+
 ## Tests
+
+The tests use the embedding model. Download it once (about 490 MB):
+
+```bash
+uv run python -m backend.rag.model_files models_cache/e5-small
+```
 
 The integration tests need Postgres and Qdrant running:
 
@@ -56,7 +89,8 @@ uv sync
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 ```
 
-The end-to-end tests need the whole stack running:
+The end-to-end tests need the whole stack running. They call the real models and are skipped,
+with a message, when the keys are missing:
 
 ```bash
 uv run pytest -m e2e

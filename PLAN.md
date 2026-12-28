@@ -14,6 +14,7 @@ Status: **approved**. Written 2026-12-28 from BRIEF.md and the project rules.
 | Eval set | Drafted from synthetic documents, reviewed by the owner in Telugu and Hindi, then frozen |
 | Dashboard login | Email + password per business, hashed, with a secure session cookie |
 | Repo | Public, `pavansai2608/ai-support-agent` |
+| UI kit | Tailwind CSS, shadcn/ui and Lucide icons, added with the first real page (Phase 5) |
 
 ## 2. Checked before planning
 
@@ -82,7 +83,24 @@ From the brief: `backend/{api,agents,rag,guardrails,tenants}`, `frontend/`, `eva
 - **Website import:** blocks private and internal addresses (also after redirects) and limits pages, size and time.
 - **Widget:** a small script opens an iframe served by Next.js, so CORS only has to allow our own frontend.
 
-## 4. Phases
+## 4. Frontend design
+
+The UI must look hand-designed and product-quality. These steps apply to every page, including the widget,
+the demo site and the dashboard.
+
+1. Before building or changing a page, load the design skills (`frontend-design`, `ui-ux-pro-max`, `dataviz` for
+   every chart, and any other that fits). If guidance is missing, find it in official design-system docs or
+   well-known UI references. Report in one line which were used.
+2. Before the first page, write `docs/DESIGN.md`: one visual direction for an Indian small-business tool (clean,
+   trustworthy, practical), a small palette, one or two fonts that render Telugu and Devanagari, and a spacing scale.
+3. Real content written for the actual users. Dense, useful layouts. Designed empty, loading and error states.
+4. Responsive on mobile and accessible: contrast, keyboard use, labels.
+5. Avoid purple-blue gradients, generic hero sections, emoji icons, glassmorphism, centred-everything layouts and
+   grids of identical cards.
+6. Before a UI phase is done: open each page in a browser, take desktop and mobile screenshots, review them against
+   `docs/DESIGN.md` and the skills, fix what looks generic, and show the screenshots.
+
+## 5. Phases
 
 Each phase must also pass the full Definition of done and the security review, then be committed, merged and pushed.
 Red-team tests apply from Phase 3 and the eval gate from Phase 6. Earlier reports will say "not built yet".
@@ -126,12 +144,14 @@ the isolation tests pass, and a forced Groq failure falls back to Gemini.
 **Done when:** a chat books a slot, returns a payment link, and a signed webhook marks it paid. This runs live if keys exist, otherwise on fakes and listed as pending.
 
 ### Phase 5: Channels
+- **Design first:** `docs/DESIGN.md` and the UI kit, before any page.
 - **Widget:** chat page, embed script and demo site, tested with Playwright.
 - **WhatsApp:** verified and signed webhook, quick acknowledgement, duplicate messages ignored, reply sent.
 - **Voice:** Vapi connected to the same agent graph with short spoken replies. Telugu speech support is checked first and reported honestly.
 - Rate limits on all public endpoints.
 
-**Done when:** Playwright completes a widget chat, and WhatsApp and voice pass live or on fakes and are listed as pending.
+**Done when:** Playwright completes a widget chat, the design review in section 4 is done with desktop and mobile
+screenshots, and WhatsApp and voice pass live or on fakes and are listed as pending.
 Live webhooks need a public URL. I will ask before opening a tunnel.
 
 ### Phase 6: Tracing and evals
@@ -156,7 +176,8 @@ prompt and input are identical. If the quota runs out, the gate fails rather tha
 - A documents page for uploading PDFs and adding URLs. It is not in the brief's dashboard list, but its goal needs it.
 - Cost is shown as list price from logged tokens and labelled that way, because free-tier usage is not billed.
 
-**Done when:** Playwright signs in, uploads a document and views each page with real data, and staff of one business cannot open another's data.
+**Done when:** Playwright signs in, uploads a document and views each page with real data, staff of one business cannot
+open another's data, and the design review in section 4 is done with desktop and mobile screenshots.
 
 ### Phase 8: Deploy notes and final check
 - Production Docker settings, `docs/DEPLOY_AWS.md` with architecture, secrets, HTTPS, backups and a cost outline. Nothing is deployed.
@@ -164,7 +185,7 @@ prompt and input are identical. If the quota runs out, the gate fails rather tha
 
 **Done when:** a fresh clone starts using only the README, and every number in the docs matches a recorded run.
 
-## 5. What the owner needs to provide
+## 6. What the owner needs to provide
 
 Keys go into `.env` by hand and are never pasted into chat. Phase 0 creates `.env.example` with every name.
 
@@ -175,7 +196,7 @@ Keys go into `.env` by hand and are never pasted into chat. Phase 0 creates `.en
 | Phase 5 | WhatsApp token, phone number ID, app secret, verify token; Vapi key | Fake, listed as pending |
 | Phase 6 | LangSmith key; review of the Telugu and Hindi questions | Key: listed as pending. Review: stop and ask |
 
-## 6. Known limits of this design
+## 7. Known limits of this design
 
 - Rate limits are kept in memory and imports run inside the backend process, so it supports one backend instance.
 - `multilingual-e5-small` is a small model. If Telugu retrieval is weak, the evals will show it and it will be reported.

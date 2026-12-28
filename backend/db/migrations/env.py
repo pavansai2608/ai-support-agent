@@ -8,7 +8,7 @@ from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from backend.db.base import Base
+from backend.db.models import Base
 from backend.settings import get_settings
 
 if context.config.config_file_name is not None:

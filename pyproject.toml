@@ -4,16 +4,30 @@ version = "0.1.0"
 requires-python = "==3.11.*"
 dependencies = [
     "alembic>=1.20.1",
+    "argon2-cffi>=25.1.0",
     "asyncpg>=0.32.0",
+    "email-validator>=2.4.0",
     "fastapi>=0.169.1",
+    "fastembed>=0.10.0",
+    "httpx>=0.29.0",
+    "huggingface-hub>=2.8.0",
+    "langchain-core>=1.9.7",
+    "langchain-google-genai>=4.6.1",
+    "langchain-groq>=1.2.1",
+    "llama-index-core>=0.14.26",
+    "llama-index-vector-stores-qdrant>=0.11.0",
     "pydantic-settings>=2.16.4",
+    "pypdf>=7.4.2",
+    "python-multipart>=0.0.37",
     "qdrant-client>=1.21.0",
     "sqlalchemy[asyncio]>=2.1.10",
+    "trafilatura>=2.4.0",
     "uvicorn[standard]>=0.58.0",
 ]
 
 [dependency-groups]
 dev = [
+    "fpdf2>=2.9.0",
     "httpx>=0.29.0",
     "pytest>=9.2.0",
     "python-dotenv>=1.2.5",
@@ -29,7 +43,7 @@ extend-exclude = ["frontend"]
 select = ["E", "F", "I", "UP", "B", "S", "ASYNC"]
 
 [tool.ruff.lint.per-file-ignores]
-"backend/tests/**" = ["S101", "S105", "S106"]
+"backend/tests/**" = ["S101", "S105", "S106", "S603", "S607"]
 
 [tool.pytest.ini_options]
 testpaths = ["backend/tests"]
@@ -39,3 +53,7 @@ markers = [
     "integration: needs the Postgres and Qdrant containers",
     "e2e: needs the whole compose stack running",
 ]
+
+[tool.uv]
+# NLTK (used by the text splitter) refuses hardlinked files, the default on Linux.
+link-mode = "copy"

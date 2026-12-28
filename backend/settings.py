@@ -21,8 +21,32 @@ class Settings(BaseSettings):
     postgres_db: str
 
     qdrant_url: str
+    # For searches and uploads. Health checks use the shorter dependency timeout.
+    qdrant_timeout_seconds: int = 20
 
     dependency_timeout_seconds: float = 3.0
+
+    # Embeddings and search
+    embedding_model_dir: str = "models_cache/e5-small"
+    qdrant_collection: str = "documents"
+    retrieval_top_k: int = 4
+
+    # LLM providers, tried in this order
+    llm_providers: str = "groq,gemini"
+    groq_api_key: SecretStr = SecretStr("")
+    gemini_api_key: SecretStr = SecretStr("")
+    groq_model: str = "openai/gpt-oss-120b"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    llm_timeout_seconds: float = 20.0
+    llm_max_retries: int = 1
+    llm_max_tokens: int = 900
+
+    # Limits
+    max_upload_mb: int = 10
+    max_pdf_pages: int = 200
+    max_web_page_kb: int = 2048
+    web_fetch_timeout_seconds: float = 15.0
+    rate_limit_per_minute: int = 30
 
     @field_validator("cors_origins")
     @classmethod
@@ -30,6 +54,14 @@ class Settings(BaseSettings):
         if "*" in value:
             raise ValueError("CORS_ORIGINS must list exact origins, '*' is not allowed")
         return value
+
+    @field_validator("llm_providers")
+    @classmethod
+    def known_providers(cls, value: str) -> str:
+        names = [name.strip() for name in value.split(",") if name.strip()]
+        if not names or any(name not in ("groq", "gemini") for name in names):
+            raise ValueError("LLM_PROVIDERS must list 'groq' and/or 'gemini'")
+        return ",".join(names)
 
     @property
     def cors_origin_list(self) -> list[str]:
