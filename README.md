@@ -6,9 +6,9 @@ A customer support agent for Indian small businesses. A business uploads its doc
 and the agent answers customers in Telugu, Hindi or English, takes actions such as bookings, and
 hands over to a person when it is unsure.
 
-**Status:** phase 2 of 8. A business can add PDFs and web pages, and customers get cited answers in
+**Status:** phase 3 of 8. A business can add PDFs and web pages, and customers get cited answers in
 Telugu, Hindi or English through the API, or a ticket when a person is needed. Booking, the
-channels, guardrail tests, evaluation and the dashboard are not built yet.
+channels, evaluation and the dashboard are not built yet.
 See [PLAN.md](PLAN.md).
 
 ## Architecture
@@ -99,11 +99,23 @@ with a message, when the keys are missing:
 uv run pytest -m e2e
 ```
 
+Free model tiers allow only a few calls a minute. If calls are being refused, pace the run:
+
+```bash
+E2E_PAUSE_SECONDS=4 uv run pytest -m e2e
+```
+
 Frontend checks, run inside `frontend/` after `npm ci`:
 
 ```bash
 npm run lint && npm run build && npx tsc --noEmit
 ```
+
+## Guardrails
+
+Attack and misuse cases are listed in [evals/redteam_cases.json](evals/redteam_cases.json) in
+English, Hindi and Telugu. Cases marked `pattern` run in every test run; cases marked `model` run
+against the real models with `uv run pytest -m e2e`.
 
 ## Evaluation
 
