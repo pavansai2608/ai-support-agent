@@ -9,6 +9,7 @@ from sqlalchemy import update
 
 from backend.agents.handoff import open_ticket
 from backend.db.models import StaffSession
+from backend.tenants.set_password import run as set_password
 from backend.tests.integration.conftest import PASSWORD
 from backend.tests.integration.test_documents_and_chat import route
 
@@ -171,3 +172,17 @@ def test_two_messages_at_once_open_one_ticket(harness):
         )
 
     assert len(set(harness.run(together))) == 1
+
+
+def test_the_operator_can_reset_a_password(harness):
+    business, staff = staff_of(harness, "Sunrise Family Clinic")
+
+    def sign_in(password):
+        body = {"email": business.email, "password": password}
+        return harness.client.post("/v1/staff/login", json=body).status_code
+
+    assert not asyncio.run(set_password("nobody@example.com", "another-long-password"))
+    assert asyncio.run(set_password(business.email.upper(), "another-long-password"))
+    assert harness.client.get("/v1/staff/me", headers=staff).status_code == 401
+    assert sign_in(PASSWORD) == 401
+    assert sign_in("another-long-password") == 200
