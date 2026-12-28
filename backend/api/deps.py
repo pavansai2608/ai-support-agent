@@ -59,8 +59,20 @@ async def get_caller(
 
 
 def rate_limited(request: Request, caller: Annotated[Caller, Depends(get_caller)]) -> Caller:
+    limiter = request.app.state.limiter
     kind = "staff" if caller.is_staff else caller.is_secret
-    if not request.app.state.limiter.allow(f"{caller.tenant.id}:{kind}"):
+    allowed = True
+    if caller.is_secret:
+        allowed = limiter.allow(f"{caller.tenant.id}:{kind}")
+    else:
+        # Every visitor of a website shares the widget key, so each is counted on their own, and
+        # the business as a whole has a higher ceiling.
+        visitor = request.client.host if request.client else "unknown"
+        ceiling = request.app.state.settings.widget_rate_limit_per_minute
+        allowed = limiter.allow(f"{caller.tenant.id}:widget:{visitor}") and limiter.allow(
+            f"{caller.tenant.id}:widget", ceiling
+        )
+    if not allowed:
         raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many requests, try again soon")
     return caller
 

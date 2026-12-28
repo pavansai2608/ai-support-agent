@@ -1,5 +1,6 @@
 """Dates, times, free slots and money. All arithmetic is done here, never by a model."""
 
+import re
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
@@ -24,7 +25,7 @@ Interval = tuple[datetime, datetime]
 
 
 def resolve_date(reference: str, today: date) -> date | None:
-    """Turns "tomorrow", "friday", "2026-01-05" or "05-01" into a date."""
+    """Turns "tomorrow", "friday", "2026-01-05", "05-01-2026" or "05/01" into a date."""
     reference = reference.strip().lower()
     if reference in RELATIVE_DAYS:
         return today + timedelta(days=RELATIVE_DAYS[reference])
@@ -32,9 +33,13 @@ def resolve_date(reference: str, today: date) -> date | None:
         if reference == WEEKDAYS[number] or reference in others:
             return today + timedelta(days=(number - today.weekday()) % 7)
     try:
-        if len(reference) == 10:
-            return date.fromisoformat(reference)
-        day, month = (int(part) for part in reference.split("-"))
+        parts = [int(part) for part in re.split(r"[-/.]", reference)]
+        if len(parts) == 3:
+            if parts[0] > 31:  # year first
+                return date(*parts)
+            day, month, year = parts  # the order dates are written in India, and by us
+            return date(year + 2000 if year < 100 else year, month, day)
+        day, month = parts
         found = date(today.year, month, day)
         return found if found >= today else date(today.year + 1, month, day)
     except ValueError:

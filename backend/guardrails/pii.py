@@ -12,7 +12,11 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("EMAIL", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")),
     ("CARD", re.compile(r"(?<!\d)(?:\d[ -]?){12,18}\d(?!\d)")),
     # Aadhaar-like: 12 digits, usually written in groups of four.
-    ("ID", re.compile(r"(?<!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)")),
+    # Except +91 and a mobile number: +919876543210 is a phone number with its country code.
+    (
+        "ID",
+        re.compile(r"(?<!\d)(?!(?<=\+)91[6-9६-९౬-౯])\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)"),
+    ),
     ("PAN", re.compile(r"(?<![A-Za-z0-9])[A-Z]{5}\d{4}[A-Z](?![A-Za-z0-9])", re.IGNORECASE)),
     # Indian mobiles (5+5 or 3+3+4 digits), with or without +91 or 0.
     (
@@ -26,6 +30,14 @@ PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     # Any longer number starting with +.
     ("PHONE", re.compile(r"(?<![\w-])\+\d[\d ()-]{7,16}\d(?!\d)")),
 ]
+
+
+# Dates are set aside after emails are masked (an address may hold a birth date), because
+# "29-12-2026 9876543210" would otherwise read as a card number.
+DATE = re.compile(
+    r"(?<!\d)(?:\d{1,2}[-/]\d{1,2}[-/](?:19|20)\d{2}|(?:19|20)\d{2}-\d{2}-\d{2})(?!\d)"
+)
+HELD = "\x00"
 
 
 @dataclass
@@ -42,6 +54,8 @@ class Masked:
 def mask(text: str) -> Masked:
     values: dict[str, str] = {}
     counts: dict[str, int] = {}
+    text = text.replace(HELD, "")
+    dates: list[str] = []
     for kind, pattern in PATTERNS:
 
         def replace(match: re.Match[str], kind: str = kind) -> str:
@@ -51,6 +65,11 @@ def mask(text: str) -> Masked:
             return placeholder
 
         text = pattern.sub(replace, text)
+        if kind == "EMAIL":
+            dates = DATE.findall(text)
+            text = DATE.sub(HELD, text)
+    for date in dates:
+        text = text.replace(HELD, date, 1)
     return Masked(text, values)
 
 

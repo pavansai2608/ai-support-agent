@@ -134,3 +134,19 @@ def test_plain_no(message):
 )
 def test_anything_longer_is_not_a_yes_or_no(message):
     assert yes_or_no(message) is None
+
+
+@pytest.mark.parametrize(
+    "said, found",
+    [
+        ("29-12-2026", date(2026, 12, 29)),
+        ("29/12/2026", date(2026, 12, 29)),
+        ("29/12", date(2026, 12, 29)),
+        ("5.1.27", date(2027, 1, 5)),
+        ("2026-12-29", date(2026, 12, 29)),
+        ("31-02-2026", None),
+        ("29-12-2026-1", None),
+    ],
+)
+def test_dates_are_read_the_way_they_are_written(said, found):
+    assert resolve_date(said, date(2026, 12, 28)) == found

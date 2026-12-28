@@ -52,7 +52,8 @@ async def note_on_ticket(services: Services, state: ChatState) -> uuid.UUID | No
         )
         if ticket is None:
             return None
-        ticket.contact = ", ".join(filter(None, [ticket.contact, state["contact"]]))[:500]
+        if state["contact"] not in (ticket.contact or ""):
+            ticket.contact = ", ".join(filter(None, [ticket.contact, state["contact"]]))[:500]
         await session.commit()
         return ticket.id
 

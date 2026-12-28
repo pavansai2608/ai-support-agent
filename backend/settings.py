@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr = SecretStr("")
     groq_model: str = "openai/gpt-oss-120b"
     gemini_model: str = "gemini-3.5-flash-lite"
+    # Tried after gemini_model: its free daily limit is counted separately. Empty turns it off.
+    gemini_backup_model: str = "gemini-3.1-flash-lite"
     llm_timeout_seconds: float = 20.0
     llm_max_retries: int = 1
     llm_max_tokens: int = 900
@@ -83,6 +85,8 @@ class Settings(BaseSettings):
     max_web_page_kb: int = 2048
     web_fetch_timeout_seconds: float = 15.0
     rate_limit_per_minute: int = 30
+    # All visitors of one business's chat widget together.
+    widget_rate_limit_per_minute: int = 120
     staff_session_hours: int = 12
 
     @field_validator("cors_origins")
