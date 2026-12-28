@@ -73,6 +73,9 @@ services:
     build:
       context: ../frontend
       dockerfile: ../infra/frontend.Dockerfile
+    environment:
+      # The address a visitor's browser uses to reach the API.
+      PUBLIC_API_URL: ${PUBLIC_API_URL:?set PUBLIC_API_URL in .env}
     ports:
       - "127.0.0.1:${FRONTEND_HOST_PORT:-3000}:3000"
     healthcheck:

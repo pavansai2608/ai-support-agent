@@ -34,6 +34,7 @@ dev = [
     "fpdf2>=2.9.0",
     "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "pytest-playwright>=0.10.0",
     "python-dotenv>=1.2.5",
     "ruff>=0.17.8",
 ]
