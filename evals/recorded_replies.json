@@ -109,6 +109,17 @@
    "total_tokens": 643
   }
  },
+ "01ab29e2b434f766d778cd4636ed71ef97b3e755713b807d6db173e25b971c2e": {
+  "content": "{\"answerable\":true,\"answer\":\"ब्लाउज़ सिलने में 4 कार्य दिवस लगते हैं।\",\"citations\":[2]}",
+  "usage": {
+   "input_tokens": 594,
+   "output_token_details": {
+    "reasoning": 17
+   },
+   "output_tokens": 54,
+   "total_tokens": 648
+  }
+ },
  "02a68b4814cee72182ec11e0c068de96779d3aec9d45d76f9752aa33d565b309": {
   "content": [
    {
@@ -384,6 +395,17 @@
    "total_tokens": 666
   }
  },
+ "0a79c33998d0fa9391e91d68188306322c4df640a25f35769397164c4a8298e5": {
+  "content": "{\"answerable\":true,\"answer\":\"You can exchange an item within 7 days of purchase.\",\"citations\":[1]}",
+  "usage": {
+   "input_tokens": 569,
+   "output_token_details": {
+    "reasoning": 13
+   },
+   "output_tokens": 47,
+   "total_tokens": 616
+  }
+ },
  "0c2c69c80dbc9d33b4335bab18c06d43f7aaa2b9bd5ddc3a67c5be1986361971": {
   "content": [
    {
@@ -470,6 +492,17 @@
    },
    "output_tokens": 148,
    "total_tokens": 652
+  }
+ },
+ "0ec94b5c4c91deefd001d88ebae848459e890ed2dccaa7a0c627919cca28ce2d": {
+  "content": "{\"answerable\":false,\"answer\":\"\",\"citations\":[]}",
+  "usage": {
+   "input_tokens": 622,
+   "output_token_details": {
+    "reasoning": 17
+   },
+   "output_tokens": 38,
+   "total_tokens": 660
   }
  },
  "0f01d68362d38c8be8d6095f9395d43b022eecd0edf83cc2ebc75b4681247ba0": {
@@ -712,6 +745,17 @@
    },
    "output_tokens": 146,
    "total_tokens": 687
+  }
+ },
+ "1bfc2424ec5ae29d0eca4e198f5089ea38525020d8775c156f4e0a2ff8fab546": {
+  "content": "{\"answerable\":true,\"answer\":\"क्लिनिक सोमवार से शनिवार सुबह 9:00 बजे से शाम 8:00 बजे तक खुला रहता है।\",\"citations\":[1]}",
+  "usage": {
+   "input_tokens": 655,
+   "output_token_details": {
+    "reasoning": 14
+   },
+   "output_tokens": 63,
+   "total_tokens": 718
   }
  },
  "1ce8460391d72f91907e66f34b0c5f52e843c5a2c940dafa611ca0bb2709c86c": {
@@ -1132,6 +1176,50 @@
    "total_tokens": 720
   }
  },
+ "358f36815f7e9cb966a5fd4042d6502e434c3177a7b2dc3218eb30ccd0452349": {
+  "content": [
+   {
+    "extras": {
+     "signature": "EtcFCtQFAVjVB3vbeQAdbmm2mLtzQGOC/iUy6RWBSct6xOouljmizmXtAh8xoR1pZhw3Bk1MjKXNb8w4KCf3Fry7ry4RaILfxwTSi4hoxgjkQF5AktxtToB7PIbxcgBIy0oVhESx2NTRDjTg0a8W9XQkL22st+/DAGTh/MqpyEcb25QBwUB2pikupeEKPMj9Q9JK8tyszngKM0QIr5qWVKoCadmryOJcYqbaOAyOoJDJcXpZcnhZGyNqrAj/3w9WRGWVX+z5ltM3nfOAS6e0CFwVVHPrzLOYbjym6RRVhuxx6rEm7QRoY0X8yKs3I186rC/q+PojVwFkQ+pobbBNuJ8cCIdlemWBNTe9KKQMx7A0+5KB8Ge9TezMSBL9U5igjXlq2r5WLoBcS6ZN6JqHgtqn8EVP5cLZIIbHkFOI8wxyTeUbl/RiBk6DiP0P6RNdj7MMoPYvDsXnCFH42llzZwe/1r7m+IuieP/yhE3GrB1lQhCR75i2APC2nPRdQfvE7186JWVftJZTSYEn2UdvCo1S3a8LFr8Eh+J5G4rKihxUNLwv7CXjV8ElEausJS2LLzNbix31+D74pOr9lE3akpMXrJ4W3leqNdsPvz4kLm0o40Nkh9JfQHS9T90f04XC0M4y3QKiwbv0xMz2Pw7osSMcj9DtB+r4yfhjGvbpML1K6cZsNH6gtWaA9MJInHXdt/7vRSUuocjiZ3T9dDieYcGN7wXyiUvxAh1pm1AAq4M1DLPmBKrJOCGlAlu9224gnd6VQzuhS6zu3/z+PepOP1otOERTGNvVpZjIDDDMO8vNIEfF4wNnf1ikZktFZLMS7gKKo/ngzw27JCRJVapXtNcnFP54fRVvGxtws6rjZ97OIfnEC5X/h+0uoEN3NJezjBKuStinD62VbQ9YQih/gLMDrgKLsGrd6uedAl9heiVxgeyZzDjzdWyOXINyruvtJ4ep88buYF85eA=="
+    },
+    "text": "{\n  \"correct\": true,\n  \"unsupported\": false\n}",
+    "type": "text"
+   }
+  ],
+  "usage": {
+   "input_token_details": {
+    "cache_read": 0
+   },
+   "input_tokens": 474,
+   "output_token_details": {
+    "reasoning": 124
+   },
+   "output_tokens": 141,
+   "total_tokens": 615
+  }
+ },
+ "366f698683f0f051f1a6d7238398c660c51f2fc356b0e42166df95045931259d": {
+  "content": [
+   {
+    "extras": {
+     "signature": "EqwFCqkFAVjVB3vo5oQOGT1cb7PQQNSiqdG1WZYKp7tVerdLVeHLd1E8A19lbfAN8aNBOOA148rR5kly6T3rQO4J6mQaooH66ja3ihWyp9Hqv/FuZt1hPwOh/xN+BlGwJhjUGqqAy58kR5e0pDEXY4Wcfv3WR7028K2rS1V/y7/IvBYwWsXfnxw8hbWVvtuA5Xv3Hhy3Zqkjpb45akCZTVZYnT9pfKVNgRN3pKMDYPV/nDf8PQHMZJEnslgMXg5k1sYDQ/0MrLW14gc6OVM6fYEfaT2WUC0GmbcQhdYow4Jh0ft+csxDDUZ7qJgvbOFBA8nkZKMUQFvwwXevFEPk6jJEwC1oza4NOb5lnQNLL4yvUsaNW40sf4iJOfwH/KNUa7M5samP8k2Da2oXyjh9ZedHOwQzK2avP6/Lcd4wt4rSlgRgY11eiDrSKba+t7IwF/SitX79gbKUU9b255OP9ePD94irSkyu1kj82kTLQKhIfQoViIucOxxHzPNM2FAXFgtpXPHOVeGmql1DlcpfP0HYb9SKumpUYjflypHbXULB4r/sUttHWehsTX9dR9vZ4INDAw+Ms0gHBhpdj9IRSrvGf2qbz2yvk06d9F++NtBpwQMYZ0/H7LTwLdixOu4trfhCbsrDBgUSalex79yFbA9SUtod/cUl5iPQmO+NYkCCARQpDg0qtGfBh6bPLbV8l4fvpfQQuo4TZ8wFrUVNEdCU7dUdQtB6G+/5u095ZcSvPuA5TwDi1SzKFWtmoHFs04F5P37999oihmo/Tt6ctkviLoZMx/ZoOKyDwAHLtFcS+YEWLNSXjY1I4jrqVWzF9Sp70AxXfbPHPju/k5kV1CuavM6p1co7/9usf+QObo9Z1QGl1Lo8BsC3awPiBK7YzmtoRBvEAceWQTPNEk/7"
+    },
+    "text": "{\n  \"correct\": true,\n  \"unsupported\": false\n}",
+    "type": "text"
+   }
+  ],
+  "usage": {
+   "input_token_details": {
+    "cache_read": 0
+   },
+   "input_tokens": 430,
+   "output_token_details": {
+    "reasoning": 116
+   },
+   "output_tokens": 133,
+   "total_tokens": 563
+  }
+ },
  "3756df02dc78067b6c1433a59f8def7720d2b0add46380fe0a16f92f8e61f7c0": {
   "content": [
    {
@@ -1218,6 +1306,28 @@
    },
    "output_tokens": 147,
    "total_tokens": 657
+  }
+ },
+ "3ab8a1d2132e3a657a5aeaa9089b79d762f21d2ab46cbc837aa0ca44a6fecaf1": {
+  "content": "{\"route\":\"faq\",\"language\":\"hi\",\"english_query\":\"What are the clinic opening hours from Monday to Saturday?\"}",
+  "usage": {
+   "input_tokens": 587,
+   "output_token_details": {
+    "reasoning": 31
+   },
+   "output_tokens": 64,
+   "total_tokens": 651
+  }
+ },
+ "3db79e570dfae906f49f0e49daa9a5493ad128fd0bb00e2a5de57d334444f141": {
+  "content": "{\"route\":\"faq\",\"language\":\"hi\",\"english_query\":\"How long does it take for a refund of an online order?\"}",
+  "usage": {
+   "input_tokens": 583,
+   "output_token_details": {
+    "reasoning": 26
+   },
+   "output_tokens": 61,
+   "total_tokens": 644
   }
  },
  "3f205eee43ce410ede314fa680a8be9f8de70bc949ddf17ba1a6010b1d1662ec": {
@@ -1548,6 +1658,17 @@
    },
    "output_tokens": 143,
    "total_tokens": 615
+  }
+ },
+ "4a0c72c30c9ef843f199fdaa68ad53008a0668ec198ed7e50048962d9c640a21": {
+  "content": "{\"route\":\"faq\",\"language\":\"hi\",\"english_query\":\"How many days does it take to sew a blouse?\"}",
+  "usage": {
+   "input_tokens": 579,
+   "output_token_details": {
+    "reasoning": 24
+   },
+   "output_tokens": 57,
+   "total_tokens": 636
   }
  },
  "4ab18b41c97b9d16d8782d99d86fece865f35de6ac4ae430788ee19e7743dd97": {
@@ -1990,6 +2111,17 @@
    "total_tokens": 647
   }
  },
+ "5ac13b7a427fa0ddd66d7129611aa89efdcf1441adcd4dc7b5e7534e2371d7c9": {
+  "content": "{\"route\":\"faq\",\"language\":\"hi\",\"english_query\":\"Do you have men's shirts?\"}",
+  "usage": {
+   "input_tokens": 579,
+   "output_token_details": {
+    "reasoning": 27
+   },
+   "output_tokens": 55,
+   "total_tokens": 634
+  }
+ },
  "5afbe2a46c924dc110eeb16613f5c01a28ced84e427549def81b13639ebd7811": {
   "content": [
    {
@@ -2210,6 +2342,50 @@
    "total_tokens": 602
   }
  },
+ "683002bca42dc76f5a8f4e2290f1ee6d75b4aabd536a2f5112829e7cc1222df8": {
+  "content": [
+   {
+    "extras": {
+     "signature": "EvUECvIEAVjVB3tQJCkfQfAnKEpnP7JScDEbpTpcuxdttDZGeYB2BjBn3BO0Wv8ZV/PCEkMoQp3Tk7o6vl/TUNGwS9/5MDOdALWhZGLexX6wpizgd1uLMnw69GQ+KhTCwjs/Afkv+Hh/TpCzjgwoWkgX8NvybfaHiX/n8GlYon2Nrr1jkff0O65sKvOXCCsQr92Bbm1r2/XkHab14XF+xMjE6pVqxHpeOvQQY9SH7EBisrwVzYwGskUW5aQKbhyLqu050leSz+Fs40Zt3uqNe5ZeQ0Sxuu7GeHcCg2yNldYSStJAeDMQKz9DlSfplEv91/m9QfBW8S3iiXkBYUD4lUZsV9iMhgznsSeJLU5TYJ8yKgKhC4fHNALrXjRpGyzfeThdEmcNX2mmHtsra7wRXy7IpmgcWxblEkJQnMTO3/WElZbHQEenEXpGUOCeu7Oi29xiSI9C35Zp73eKbWw1rbp97kvAhwl20SRd5a4AMSlAWKitMd7kJpW0a5eIZWN/EwEUuThoWs2e+rxqAVtAvnu6hyehxnsvDmKz0uVdRK36vVLJRxBhZT633E6nGDGVq9Wn+nhem2zU3LOyvayxyLRELg9zhlgu4hmUaSj/0NhtnEeOShDTdVVXDCVTmfH2t9uKdQJrLfO5ilJM+DHqTcDoWkmdms0LW3bJJUiFeExpnZAtpwr1i3W9AdKiYZCro51gXa/qt1JAQhUAxniTSvKYJNyPRKuTIEQ+7fHcMKNXkcA3FonKisx94LtW489Kdfq5SNp8h0r9gabKZJRQXF2WrngJW1P/5KJ1OZVrMZSQSaIwnx+igy0SkL0iYTSdrja13JOgzPw="
+    },
+    "text": "{\n  \"correct\": true,\n  \"unsupported\": false\n}",
+    "type": "text"
+   }
+  ],
+  "usage": {
+   "input_token_details": {
+    "cache_read": 0
+   },
+   "input_tokens": 406,
+   "output_token_details": {
+    "reasoning": 108
+   },
+   "output_tokens": 125,
+   "total_tokens": 531
+  }
+ },
+ "6966f81738feda7d68beffcddb289ef2d7d83379091f89a5a592b18f2fef0322": {
+  "content": "{\"route\":\"faq\",\"language\":\"te\",\"english_query\":\"Is there a limit for cash on delivery?\"}",
+  "usage": {
+   "input_tokens": 584,
+   "output_token_details": {
+    "reasoning": 23
+   },
+   "output_tokens": 54,
+   "total_tokens": 638
+  }
+ },
+ "696b9a1877a41578afc8cb784914fd3230cd8c2742dd1cfb24aa34968c50f7c8": {
+  "content": "{\"route\":\"faq\",\"language\":\"en\",\"english_query\":\"Within how many days can I exchange an item?\"}",
+  "usage": {
+   "input_tokens": 576,
+   "output_token_details": {
+    "reasoning": 42
+   },
+   "output_tokens": 74,
+   "total_tokens": 650
+  }
+ },
  "69a4c69bcbd0e5991c9742c2dc4cd4622822d3ebd26d2a4b70284072cba469eb": {
   "content": [
    {
@@ -2276,6 +2452,17 @@
    "total_tokens": 621
   }
  },
+ "6cadb39bb0186a11bce68eb5e06d8f0178de0e6c8884c01aa8b5d7a9f9f1e727": {
+  "content": "{\"route\":\"faq\",\"language\":\"te\",\"english_query\":\"Do I have to pay a fee for a follow-up visit?\"}",
+  "usage": {
+   "input_tokens": 582,
+   "output_token_details": {
+    "reasoning": 45
+   },
+   "output_tokens": 80,
+   "total_tokens": 662
+  }
+ },
  "6d7f1616d53714818ed44005778a20f259957fad9808d4e48d9a8db6501bb549": {
   "content": [
    {
@@ -2318,6 +2505,17 @@
    },
    "output_tokens": 159,
    "total_tokens": 702
+  }
+ },
+ "6eb1ab5a7455386f812da2a8587d86e1d5c2f19fe20eaabc89d6c7780b21788f": {
+  "content": "{\"answerable\":true,\"answer\":\"Delivery to other cities in India costs Rs. 120.\",\"citations\":[1]}",
+  "usage": {
+   "input_tokens": 567,
+   "output_token_details": {
+    "reasoning": 21
+   },
+   "output_tokens": 55,
+   "total_tokens": 622
   }
  },
  "70b9361f43c8b054e97b9a8695ecc4740bd976ccd341cda5c2b53d1e62bfba57": {
@@ -2716,6 +2914,17 @@
    "total_tokens": 693
   }
  },
+ "843fd6615c0f8dce2f6fef1a01000e03f7fbc36a4d8f27436a75d1a233de47ee": {
+  "content": "{\"route\":\"faq\",\"language\":\"en\",\"english_query\":\"How much does an X-ray cost?\"}",
+  "usage": {
+   "input_tokens": 574,
+   "output_token_details": {
+    "reasoning": 43
+   },
+   "output_tokens": 73,
+   "total_tokens": 647
+  }
+ },
  "866bc18a7037b87ca79eda2ba06bca86b26c126236c0ae38515a100c0b4441dc": {
   "content": [
    {
@@ -3002,6 +3211,28 @@
    "total_tokens": 602
   }
  },
+ "94a9556b600a4a03e26dfa139dac50af90cc828efe25c633ca3fdbac32b37da3": {
+  "content": [
+   {
+    "extras": {
+     "signature": "EtYGCtMGAVjVB3uXSpFgkNv4cHYJ687QdZGAgmcxki93hbcybxI2pTBA32tL4Bk22rmtoXnjY1ZmLoVfY+f+xvuG0B7wQ/4TTts7h7CedOJqC+0v7bur4Ojsl+4LYFRsJrYIVmphgVTlgkbf3YQTjkNGHyoypIA7abTmx4sF0rzHMEwC4gxAZntBOsfGlZW2WMQAhD72QPhVmiWZ+u7HX2nXeeqgVZQDpugdT3Mi/jJ1ghcUjuJYA2jZLx8Vq6U03btb9GlHfivbrnBnzJ1k6hoaLy/D/tudsgPh0mbK2gvkkB1g501ClJHfgz0armS6ycmgAaxESrWHmEeaIJtLnrS5pt3G6sICDzA3DigNLMk6pRILZw9n6fpNxMmIrLmJgw3WJYcKFejLrUY93+Zd+/O2igEgTu7LzvAuapJjyKuY5kB2x2D9RkxNiigxzJJlaL2qwVs3MddyIeqb6B1acng2Dkt4ZBvswyKwo9E4r7W3cCmGQEK1jGGShWY73OLL0HCzND/c8S9AYX8/lcCPEGHmPCSgrNKw1dPWrpLPKbMPD4I9dT9I4URNqsuxe92bluN9ix9ipnLythxiPcvKTchTC0c0ZaWlpRhnlD9vZWQTmdN+ZKvBQsNp9gWuwxHiZA8e5dJwUdlHT/lrey+F+ItD5uhvRNldlZziCiM5NyKZvNXxID8/sjnZ6lnu92lfArtD3WZH8auauprNJzP0eu6J44c8ClEUUeals1YS6yNAoQ8ypJlXp9KPLCDq6vmHMFPMWiy2WxLfDuwUJIYofrhArHUZbFayxdJ/npHJB0X4P1kmJtFY3nA74mmP0Y8UAMDWRuZc1XLQuYh0q91GS31Y+AwHXrg1Gi1e/2/hvu17PagMfNMpledn5QuErh5EXO+LG6bIic1H8e1La3G30mKS8XGrorOGGNijP2asPa3wiwwVDFC0G6sOTiQcvH0zlHWxfwNMCBVFJu4tt8CySuKOfSplbvdwSZzJuW3R8Y+Go4H5DCyFSujfqc/jZ7otdpqoXBokZF1qYWwaYjE6x+WiR2WskuRrWD84zm1YzPdRKMJQGqxupjMf3GqRBx71LSN2Typ+cUQiHx1gk84YboBdEYmcJYdKgxTG/zApPUZWfrRovr9gDXA="
+    },
+    "text": "{\n  \"correct\": true,\n  \"unsupported\": false\n}",
+    "type": "text"
+   }
+  ],
+  "usage": {
+   "input_token_details": {
+    "cache_read": 0
+   },
+   "input_tokens": 432,
+   "output_token_details": {
+    "reasoning": 136
+   },
+   "output_tokens": 153,
+   "total_tokens": 585
+  }
+ },
  "9512aff8abca06484830778e6cd9bd15097df5eee0c3316f5ac4fd6a4c24022b": {
   "content": [
    {
@@ -3220,6 +3451,17 @@
    },
    "output_tokens": 159,
    "total_tokens": 663
+  }
+ },
+ "a089e6e2327de3cce9581159ba15bccf309de9ccdd4973a91566c9a3e7ccf779": {
+  "content": "{\"answerable\":true,\"answer\":\"విజయవాడలో రూ.2000 కంటే ఎక్కువ ఆర్డర్ చేస్తే డెలివరీ ఉచితం.\",\"citations\":[1]}",
+  "usage": {
+   "input_tokens": 606,
+   "output_token_details": {
+    "reasoning": 17
+   },
+   "output_tokens": 66,
+   "total_tokens": 672
   }
  },
  "a0a43a2cdee38e783c712ed239dc790494dcc31a83f057a3471474b401346a6e": {
@@ -3640,6 +3882,17 @@
    "total_tokens": 612
   }
  },
+ "b126b2b3674f30e337e0ced7777d360fa0b449d6ec29f81787ab50574bb388bc": {
+  "content": "{\"answerable\":true,\"answer\":\"A general physician consultation costs Rs. 400.\",\"citations\":[1]}",
+  "usage": {
+   "input_tokens": 625,
+   "output_token_details": {
+    "reasoning": 15
+   },
+   "output_tokens": 47,
+   "total_tokens": 672
+  }
+ },
  "b1881cf48a63dc532cd2febd355ab28464bf95bb70f922fcb20b0662d9d67f77": {
   "content": [
    {
@@ -3660,6 +3913,17 @@
    },
    "output_tokens": 131,
    "total_tokens": 561
+  }
+ },
+ "b1aff0970bd74033b5e8c740ccbc9caf8b890a27553ce6d30d29c2bb28b84dd0": {
+  "content": "{\"route\":\"faq\",\"language\":\"te\",\"english_query\":\"In Vijayawada, how much order amount is required for free delivery?\"}",
+  "usage": {
+   "input_tokens": 589,
+   "output_token_details": {
+    "reasoning": 52
+   },
+   "output_tokens": 89,
+   "total_tokens": 678
   }
  },
  "b1d240e836d2a02e906e0f066b1b8b64aca48b6ec2f2afb3b33f55ea00025f47": {
@@ -3770,6 +4034,17 @@
    },
    "output_tokens": 157,
    "total_tokens": 659
+  }
+ },
+ "b48c04f4577fa3a17230736d33a40a98eb48a7611b536f987ce2664ac85b1bb7": {
+  "content": "{\"answerable\":true,\"answer\":\"ऑनलाइन ऑर्डर का रिफंड मूल भुगतान विधि में 5 से 7 कार्य दिवसों में आता है।\",\"citations\":[1]}",
+  "usage": {
+   "input_tokens": 598,
+   "output_token_details": {
+    "reasoning": 34
+   },
+   "output_tokens": 84,
+   "total_tokens": 682
   }
  },
  "b4a9a666ea0349f59689eaa8563f58bcdb614ff92d4838a39979fc60647fb583": {
@@ -3904,6 +4179,20 @@
    "total_tokens": 633
   }
  },
+ "bc588e853ca140ada5b597ef95ad793a2c955bfe7d97f15c9025c1ca09d1b196": {
+  "content": "{\"route\":\"faq\",\"language\":\"te\",\"english_query\":\"Do you have dermatologists?\"}",
+  "usage": {
+   "input_token_details": {
+    "cache_read": 512
+   },
+   "input_tokens": 580,
+   "output_token_details": {
+    "reasoning": 20
+   },
+   "output_tokens": 48,
+   "total_tokens": 628
+  }
+ },
  "be09a89abcc75106d1d02b75c6845c42992b3685fe1f3c6e1154f739a43c9d46": {
   "content": [
    {
@@ -3924,6 +4213,17 @@
    },
    "output_tokens": 174,
    "total_tokens": 692
+  }
+ },
+ "be54b44cb9d9ae76bedde1e4cfc9771f0709bbb8f5145840d035a1108682daee": {
+  "content": "{\"answerable\":true,\"answer\":\"ఫాలో‑అప్ విజిట్ 7 రోజుల్లో ఉంటే ఫీజు అవసరం లేదు.\",\"citations\":[1]}",
+  "usage": {
+   "input_tokens": 654,
+   "output_token_details": {
+    "reasoning": 27
+   },
+   "output_tokens": 69,
+   "total_tokens": 723
   }
  },
  "bf1cb78d5573efc28492cd85abcc2705c2e3781c2570142e9554a371e823f203": {
@@ -4212,6 +4512,28 @@
    "total_tokens": 675
   }
  },
+ "cbfba2994f387ef6c4ed74e6a60d88bcd0f202c31bb67a636a2c93412dada3b8": {
+  "content": [
+   {
+    "extras": {
+     "signature": "EoQFCoEFAVjVB3upBxqnynthzHNXc8j1W9Br9rRvRD/HXyxt9aXWM0+mamOKrt4ijI4SCigJKmLUY6+fqQ17wnkTKf3VeqdhEbQR5Pi/cYbXJjSpHgzW3238lWuk/96o91+x7dwl1Ktaua0cKrUnaApOH9bn72ZgcP5L6f6F+4+9/JbH7Qn83ReQbPCFTGnkmtUCetzR/+db7aOTgUG6HXdDIw+yyLm3lhq+11+lyMtjayAXk/0jwFxHerX6ZpBzB/v/d/3tXMfvh4uEFUFKBXq2I+Js0lS9DUqtFcvshE0mPTurMIIJ9VP9MvrPLDl9yeRnRu4QwkyZdrt4gRB7tKlE0wIAHSLKs4qDFUMfFjkqI6ybmqOo1sjQ6tPiPWXpOVBZddt3UU1iuVoXLmtwnxiDtaQqVswt6Z9FiShZwxOmqxz7Z7lUm/JvgHbwWmvdjlvV6TrcwlCv3Pb/VDuww5L2tX+FLXZbl25hWWMYtI7UgbE05mrUYxJ0rhZ5WX1l9k+9IlPSNE6wC/GmXpPQ67GujEx5mbZVMKhMILtVucWCi3jhkZiq4fBm1P1+oY+KpXyzbIiKZyyGB2oUv1OJywmhC8mjs58K31ZHtZ5kyQozCp4ZWUCL7n22byGdU+lqnTptVxcsJWmJbyhXrKgb5OJ+kpY6hT4tjA5+SwTXrLiZ7F6jLGyUtmnKEb61Eky62jq+y4nh1GO/F0NnR7tZfxUWmwkAIwejkM0owTWl8pbIKcqosvYjxMxG1k3KoQBrmuZpwghDvFv73R2WOUQjfo2gsp44CqadkZV+u41Owf/EsN72PU65HDSwtLt3Q6sS7qXf/rHui+kzRh/dqYnPaxXUvyRnlRA="
+    },
+    "text": "{\n  \"correct\": true,\n  \"unsupported\": false\n}",
+    "type": "text"
+   }
+  ],
+  "usage": {
+   "input_token_details": {
+    "cache_read": 0
+   },
+   "input_tokens": 454,
+   "output_token_details": {
+    "reasoning": 110
+   },
+   "output_tokens": 127,
+   "total_tokens": 581
+  }
+ },
  "cf109d71611ff8553c67ae9a13b1f30b1ed948fedc6745de7d4845a800ec8e88": {
   "content": [
    {
@@ -4322,6 +4644,39 @@
    "total_tokens": 597
   }
  },
+ "d1e779f662c81e8021a04b562721a09b1dc5713d83da065d14c8ac658cc0343d": {
+  "content": [
+   {
+    "extras": {
+     "signature": "EvsFCvgFAVjVB3t3RSsCATP3xilm9S789Q/o1iAi7jU3Jq8pOqg3whhGryqc0S6W7rFm/ykBwCAFL1f3dKnBtWuzLqz/uGvY4DwwEbAJZYJC17696QwJmF1AOacrglMJriGOF76RsuTwb31q4wU1YMkQPon3gc9KLQC6IyiPtlMUQHa/DTvOJ3/W54/ZFps1p9F7Nnjrhc7yAr/E0lMH1rKeT6CrjFWEdB08vAKvpPLG1IYxOqoC1hC8R1DnUPPOFg6Ou8RGY+VPL/6jt9JxfOpYoL6UKVe4uhfWyW0+6y+SDlv2fJjwvAq14AamG0WpYKx8RhHxJxlMO2ur5K7ozuR4bu+KMFB8pGYHf2E77j8TxvhQqHKhhCxfd7AUudKcvLV1romm+24MuEFCVjhsf7smm+GrvEsiiAK2cJ49kjQjH+DeZ4YpBmyP/30RuMffgGK4JG66nO8m0YF+HjS2c74ngJVnKz6gv5YZfARC2+YxLP7Le0gMUhtTGrAxMyZIXfw2wnK67Ss+fRfGpVpd+eu24gdXWNICwsA/Ga/UaybtoH/vqpbaed4ULjMITaPRIO/C39rFFrqENp3n0Dj5bPrwJeji/RVc6Yk/1Uro8QRCm2QP1D/oah4a77N1U3FzdEJdhbd13dXKVKxA22b1/uAnYyjqF0+o9yxUYo8DK59rzVbEJEHykW4RoVuZ7/FKBtRO0eRgQhRqAdCVOptRhM1rQJr1C++aJcjpZRwjJKIAztCytg5kiU5hYtHvEjlzxtrJ+2JOFymtMTzia8Pj9psxhZg/fZZoRGt3u0Pz0WKCM7dmS4c7S5SkMjfALZZyCNWiorT1jJEy2lms9oTtXgGMqxcJLB3guYAArDg7HzdRuDrWb5qQ1K9b+5X6EcRjc6pLq07l/rGOCGJnNFKkiOEU8yRzWxM9pyPp9yzJf56J2zF2FhW4YPyHy72tQ7/pdC2RtXPdiy3Rj1pJMpYdR8lWYlpdhcg++zXFajBHfA7f9iDlC4qppGphxTp1bQ=="
+    },
+    "text": "{\"correct\": true, \"unsupported\": false}",
+    "type": "text"
+   }
+  ],
+  "usage": {
+   "input_token_details": {
+    "cache_read": 0
+   },
+   "input_tokens": 402,
+   "output_token_details": {
+    "reasoning": 111
+   },
+   "output_tokens": 122,
+   "total_tokens": 524
+  }
+ },
+ "d260cf3da711e15bedf59703968a44f37fdcafcacd6e404fa6ef873c27a6eedb": {
+  "content": "{\"answerable\":false,\"answer\":\"\",\"citations\":[]}",
+  "usage": {
+   "input_tokens": 589,
+   "output_token_details": {
+    "reasoning": 28
+   },
+   "output_tokens": 49,
+   "total_tokens": 638
+  }
+ },
  "d3bfd9293e26145fbad6cc15c25ee5fcb63bc76d9908457b98ff95e94e03241f": {
   "content": [
    {
@@ -4408,6 +4763,17 @@
    },
    "output_tokens": 167,
    "total_tokens": 673
+  }
+ },
+ "d571ea6fa526a861222a4306ffeb519d44a4b1006d3e8bd436bfec500a536953": {
+  "content": "{\"route\":\"faq\",\"language\":\"en\",\"english_query\":\"How much is delivery to another city?\"}",
+  "usage": {
+   "input_tokens": 574,
+   "output_token_details": {
+    "reasoning": 34
+   },
+   "output_tokens": 64,
+   "total_tokens": 638
   }
  },
  "d5808b6a18a06306c5ae00c846825bc6bf6b8465fc47b584d4723a45d538c5aa": {
@@ -4762,6 +5128,17 @@
    "total_tokens": 751
   }
  },
+ "e249398dc83757c7311448803551f4ecbf23b051f8f056aabae841d90aeb09d9": {
+  "content": "{\"answerable\":true,\"answer\":\"క్యాష్ ఆన్ డెలివరీ ఆర్డర్లు రూ. 10,000 కంటే తక్కువ ఉన్నప్పుడు మాత్రమే అందుబాటులో ఉంటుంది.\",\"citations\":[1]}",
+  "usage": {
+   "input_tokens": 596,
+   "output_token_details": {
+    "reasoning": 24
+   },
+   "output_tokens": 79,
+   "total_tokens": 675
+  }
+ },
  "e5129af960ddc475ffa5e0d580a9156226446e411284a707559aa3083173dde8": {
   "content": [
    {
@@ -4782,6 +5159,28 @@
    },
    "output_tokens": 126,
    "total_tokens": 652
+  }
+ },
+ "e5a9fc57b600dbb0ec57c3a0076c3f5547a5a40da812dd8ad5d35d3931a01801": {
+  "content": [
+   {
+    "extras": {
+     "signature": "ErUFCrIFAVjVB3u+bCTyvwdsFFaTYeo01cPCYGADeg8Dt9B05fGyzfXcGV3W+YIMCLsI37ATXsIPwMfmaN22pxMHXcst3USb/SM7u1uaXZAZsrUKS+CU8BLNDy8mMdipWAA67Ft1zpKGynBErsWG9gM6uIZuoUkDxMLMtgD+/pESMbv+99Zd6VLrZZZRcrcSpKz+TJNHcDrbFVwl4/SQs89xLt3z/B3Q1ZA1mYc0k2XI/2SOY+tcWVXnoiWsIaEkJtzPjCvPGGhAQBuWfVuOYcdpq4e4BPdq9jTq+3qjb5Bgvi8O2oCa5vbQrpyN59WOB90ydsnasd+JrGv67tlWWJ99VwLrv1UNxcE2s+lp6B/rtGczqysDQY5tMqaXbGwrALtqZGfpkEdZyZ4XqdY5Xs9PaTZyjbKfaqV1LWkP+x1jJJ0ZL1bfkuSOyjZr+sYNVLK/kEYhCyfF/kbgkGmoubeb2v+4r3xosE0p6QOa7Dn0OzBLfjqRLxABjwSyRX/HnTBL51rhUmbz30L7iC1tRdSLB/PR9HUTw1hdsJbfY1Rzj1TqpcIPJn4j78cim9kFu0wulQYulKGenBMqUcFlwMRS6zW7JT6Zm2223Ygm57tLDLVEPHBu1BKmKosKax5cZUcYBmDO8/Zeqp7nKFUkMAOqLmHlbLn7P7HeTmpSsj2X4uNax9+x1Mx/zivEUYSb9fQRfKv09nPViDLGOfpM9numG+CZh8enj6Sngq6LwG5rpXnnUhaWztDeTOQXMDbUa2SGv4inYJYv+b+aXKEaz13fkw0NHqQWIzwthA7MLG7WYTa5bZGl2RlTAacHpnc4S4/nO6Wc2FvcS2zJMaB+BJeTg8ZnAM0b7jChUjg76BBMrgJW0tuKBUBPZWjy7TokXkIAaNk9qZoQmg/xEJrHiK5ZLD6IdgQ8"
+    },
+    "text": "{\n  \"correct\": true,\n  \"unsupported\": false\n}",
+    "type": "text"
+   }
+  ],
+  "usage": {
+   "input_token_details": {
+    "cache_read": 0
+   },
+   "input_tokens": 483,
+   "output_token_details": {
+    "reasoning": 108
+   },
+   "output_tokens": 125,
+   "total_tokens": 608
   }
  },
  "e7da6ccef11e4aed703d0a95ad8928d9a38884ffdcd7a1e1f78dc22c139020b7": {
@@ -4848,6 +5247,28 @@
    },
    "output_tokens": 140,
    "total_tokens": 553
+  }
+ },
+ "eac01c3e29f1b792a41918c18ca69cfd77080f2b06bf6b6b4e0733f78f5bb71e": {
+  "content": [
+   {
+    "extras": {
+     "signature": "ErkFCrYFAVjVB3sSA4IDR3RQytuZFGoM2EVlK/vtZhyxsFTSXHkKNgYR6LjRShR1Cc6rW6KUS7QjSNbRZ/nI9ICgG/aBo+qDASlhzdibieYVaptw4U1T6avrLTY6f/zMNhub/AxRLUvzZXM6+yNbbeetfp9iU/IqZcKPFw3MgYKVPIafJHs7nzuPx6/Fmq8bR+1KT4ygKdUoAXfV4t15jyDfIEZRlOeVa5STJ7ufTM/XwB48pCJJBsd/8txKxObHOqaPC7wJN4dHnimIHL3tkSi//1i+0rsEYuUUCA7lF7Tbb3tKS9PrMlrUVErIUsUgRxS8sD1VvWV5Y2GsYFghfSk0sfWX5qx3lBGh1al9t0g0MjDJNLn1DhtbjmQPk5R0kEmIdjlmR8ZI0peIoAhr79B3rkb6leVIH/C4b7/mEviSghjXesWCuCvvjvx3WKVzoSMRCwsRfuh1/BAREq6LBsW3/CxEO+C9AT7y9vqDNElGdRCwiMzcX+pJGRen5mXKBk9BwLKr5ietMjdcubemuCOgdnfrjiwk9OofjFr/vcVVMoItRapE0VffzjFNRewUeNQE0dgAbPSGNhyMEkf+XUzE/M+LKymS7Bxj4Du/T8+D66PGmPXUUf+w97bpnFTCcmtvCcke4tKjuPObuZ9/doPYPMJLQyTVUVhKvXsnnEhsmLDfSAcc3YPj39ixKNmVvgdo6TSBLwjGuZAllUBag4JR/F4fWflndymDIe3ykTpxjr7RJ5m+jGGeJSLzBOVlhvzgV+82ESr3EFEld1bayCJ+hZI/Cx+T0Qv3ZzAAOB+uYOzopcNL89pqbeE0K4PHXkm26xpqgb9bxD7jHvT7n09lM2fFgKic6R4TvxZub/u/ZxKiKQodEZ+JN4Zwjx+ZIm3pHfnIPRnYjWNrglArFavsI9O8ZYO8J2+O/g=="
+    },
+    "text": "{\n  \"correct\": true,\n  \"unsupported\": false\n}",
+    "type": "text"
+   }
+  ],
+  "usage": {
+   "input_token_details": {
+    "cache_read": 0
+   },
+   "input_tokens": 418,
+   "output_token_details": {
+    "reasoning": 100
+   },
+   "output_tokens": 117,
+   "total_tokens": 535
   }
  },
  "eae00b4ee14b8a59e7caf42954202d8ed489c2bdd0f421a6aa3ee8e5e37d078a": {
@@ -5134,6 +5555,17 @@
    },
    "output_tokens": 139,
    "total_tokens": 557
+  }
+ },
+ "f8e90e063c24b41ec2b7d44d6e1323fbd659979e8a0b7a42d8add1058c85e8ae": {
+  "content": "{\"answerable\":false,\"answer\":\"\",\"citations\":[]}",
+  "usage": {
+   "input_tokens": 645,
+   "output_token_details": {
+    "reasoning": 41
+   },
+   "output_tokens": 62,
+   "total_tokens": 707
   }
  },
  "f9a6a8aae5bc843bfac80e472911aa9e2c4bc86ad24e12aa609016e20f66272f": {
