@@ -45,6 +45,10 @@ Copy `.env.example` to `.env` on the server, then `chmod 600 .env`. Never commit
 The [pending live tests](PENDING_LIVE_TESTS.md) list the keys each integration needs. If more than
 one person manages the server, keep the values in SSM Parameter Store and write `.env` from it.
 
+For Google Calendar, copy the service account key to the server, outside the repository, and put
+its full path in `GOOGLE_SERVICE_ACCOUNT_FILE`. The API runs as user 10001, which must be able to
+read it: `sudo chown 10001 key.json && sudo chmod 400 key.json`.
+
 ## Start
 
 ```bash

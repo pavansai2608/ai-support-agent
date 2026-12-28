@@ -14,8 +14,8 @@ reply times on a dashboard.
 Not finished:
 
 - The evaluation has finished only on the backup model (see Evaluation below).
-- Google Calendar, Razorpay, WhatsApp, Vapi and LangSmith have not been tried against the real
-  services, and nothing has been deployed.
+- Razorpay, WhatsApp, Vapi and LangSmith have not been tried against the real services, and
+  nothing has been deployed. Google Calendar has: a slot booked by chat showed as busy there.
 
 [Pending live tests](docs/PENDING_LIVE_TESTS.md) lists what is left. See [PLAN.md](PLAN.md).
 
@@ -82,6 +82,18 @@ curl -X PUT -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" 
 
 A customer can then write "Book a dentist tomorrow at 5 pm". To try payments without Razorpay
 keys, set `FAKE_PAYMENTS=true` in `.env`; the links it makes do not work.
+
+To put bookings on a Google Calendar:
+
+1. In Google Cloud, enable the Calendar API, create a service account and download a JSON key.
+   Keep the file outside this folder.
+2. Share the calendar with the service account's address, allowing it to change events.
+3. Set `GOOGLE_SERVICE_ACCOUNT_FILE` in `.env` to the full path of the key file, and restart.
+4. Link the calendar to a business:
+
+```bash
+docker compose -f infra/docker-compose.yml exec backend python -m backend.tenants.set_calendar --slug <slug> --calendar-id <calendar id>
+```
 
 ### Website chat widget
 

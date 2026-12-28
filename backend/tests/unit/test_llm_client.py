@@ -6,8 +6,8 @@ from pydantic import SecretStr
 from backend.db.models import LLMCall
 from backend.llm.client import LLMClient, LLMUnavailable, parse_json_object, response_text
 from backend.llm.providers import build_providers
-from backend.settings import Settings
 from backend.tests.fakes import FakeChat, MemorySessions, provider
+from backend.tests.unit.test_health import make_settings
 
 TENANT = uuid.uuid4()
 MESSAGES = [("human", "hi")]
@@ -75,7 +75,7 @@ def test_response_text_handles_content_blocks():
 
 def test_backup_models_are_tried_after_the_main_ones():
     keys = {"groq_api_key": SecretStr("gsk_x"), "gemini_api_key": SecretStr("x")}
-    settings = Settings(_env_file=None, **keys)
+    settings = make_settings(**keys)
     assert [p.model for p in build_providers(settings)] == [
         "openai/gpt-oss-120b",
         "gemini-3.5-flash-lite",

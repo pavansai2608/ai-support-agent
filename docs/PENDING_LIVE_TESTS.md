@@ -4,13 +4,9 @@ Checks that need something only the project owner can provide. Until then the fe
 a fake and has not been verified against the real service.
 
 ## Google Calendar
-- [ ] Create a service account, download its key file and share a test calendar with its email
-      address, allowing it to change events.
-- [ ] Set `GOOGLE_SERVICE_ACCOUNT_FILE` (a path the backend can read; under Docker the file must
-      also be mounted into the container) and `GOOGLE_CALENDAR_ID`.
-- [ ] `uv run pytest -m e2e backend/tests/e2e/test_live_integrations.py -k calendar -rs`
-- [ ] Link the calendar to a business:
-      `python -m backend.tenants.set_calendar --slug <slug> --calendar-id <id>`
+Done on 2026-12-28 with a test calendar:
+- [x] `uv run pytest -m e2e backend/tests/e2e/test_live_integrations.py -k calendar -rs` passed.
+- [x] A booking made by chat showed as busy on the calendar (booked with the Groq backup model).
 
 ## Razorpay (test mode)
 - [ ] Set `RAZORPAY_KEY_ID` (`rzp_test_...`), `RAZORPAY_KEY_SECRET`, and `FAKE_PAYMENTS=false`.
