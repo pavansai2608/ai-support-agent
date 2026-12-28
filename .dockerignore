@@ -1,0 +1,8 @@
+# Only the backend image uses the repository root as its build context.
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!backend
+**/__pycache__
+backend/tests
