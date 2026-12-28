@@ -13,8 +13,7 @@ reply times on a dashboard.
 
 Not finished:
 
-- The evaluation has not completed a run, so no accuracy is claimed.
-- The last full run of the real-model tests did not pass: the free model quota ran out.
+- The evaluation has finished only on the backup model (see Evaluation below).
 - Google Calendar, Razorpay, WhatsApp, Vapi and LangSmith have not been tried against the real
   services, and nothing has been deployed.
 
@@ -114,8 +113,9 @@ Creating a business (above) prints them; the password is shown once.
 - **Overview**: conversations per day, questions, how many were passed on, reply times and model
   cost at list price, over 7, 30 or 90 days.
 - **Conversations**: each one with its messages, cost and reply times.
-- **Passed to you**: what the assistant could not do, with the contact the customer gave.
-- **Documents**: upload a PDF or add a web page.
+- **Passed to you**: what the assistant could not do, with the contact the customer gave. Mark a
+  request as done once dealt with.
+- **Documents**: upload a PDF, add a web page, or remove one that is out of date.
 
 Over HTTPS keep `SECURE_COOKIES=true`; `false` is for local HTTP only.
 
@@ -175,8 +175,24 @@ uv run python evals/run.py
 
 60 synthetic questions in English, Hindi and Telugu, scored for answer accuracy, citation
 correctness and hallucinations. How it scores and what must pass is in
-[evals/README.md](evals/README.md). No full run has finished yet, so no accuracy numbers are
-claimed. The Telugu and Hindi questions are not yet reviewed.
+[evals/README.md](evals/README.md); every finished run is in [evals/results.md](evals/results.md).
+
+Latest full run, 2026-12-28, `uv run python evals/run.py --subset full --backup`:
+
+| Measure | Result |
+| --- | --- |
+| Answer accuracy | 59/60 (98.3%) |
+| Citation correctness | 59/60 (98.3%) |
+| Hallucinations | 0/60 |
+
+Read these numbers with their limits:
+
+- They are for the **backup** model (`gemini-3.1-flash-lite`), which also judged its own answers.
+  The main model, Groq's, has not completed a full run.
+- The first run of the day failed: 4 of 60 replies said a business did not offer something its
+  documents never mention. A general rule was added to the prompt and the same questions passed,
+  so this set helped tune what it measures.
+- The questions are synthetic, and the Telugu and Hindi ones are not yet reviewed.
 
 CI runs 12 of the questions as a gate. Without model keys or recorded replies it is skipped with a
 warning.

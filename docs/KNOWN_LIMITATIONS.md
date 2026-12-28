@@ -4,7 +4,6 @@
   has been no load test.
 - The fixed Telugu and Hindi replies have not been checked by a native speaker.
 - Romanised Telugu or Hindi may be taken for the wrong language, especially in very short messages.
-- Two messages sent at once in one conversation could open two tickets.
 - Attack patterns cover common wordings only. A new phrasing depends on the router model, which can
   be wrong in both directions.
 - Masking covers phone numbers, emails, Aadhaar-like numbers, card numbers and PANs. Names and
@@ -16,16 +15,21 @@
   Otherwise the prompt asks the model to ignore them, and it does not always: in one run it added a
   word that the document told it to add. The number and contact checks still apply to the reply.
 - A citation shows which chunk the model named. It does not prove the chunk supports the answer.
+- Removing a document does not erase what was already said from it, or remove cached model
+  replies; a changed set of documents makes a new cache key, so old answers are not reused.
 - Website import reads one page per request. It does not follow links or run JavaScript.
 - Citations show the full address of an imported page, including its query string, to anyone
   using the widget key. Do not import links that contain a private token.
 - Scanned PDFs are rejected. Telugu or Hindi text inside a PDF may be extracted badly.
-- Documents cannot be deleted or replaced yet.
+- A document cannot be replaced in one step: remove it and add the new one.
+- Documents added before 2026-12-28 evening lack the id their passages are removed by: removing
+  one hides it from the list but its passages stay. This affects development data only.
 - A business has one queue: two services cannot be booked for the same time, even with two staff.
 - Cancelling or moving a booking goes to a person.
 - A booking stays when its payment link is never paid; nothing releases the slot.
 - Phone numbers are not verified, so someone could fill the diary with false bookings. Only the
-  request rate is limited.
+  request rate is limited, per address and per business, and addresses are easy to change.
+- Behind a proxy that does not pass on the visitor's address, all widget visitors count as one.
 - One Razorpay account serves every business.
 - Google Calendar, Razorpay, WhatsApp and Vapi have not been called for real yet; see
   PENDING_LIVE_TESTS.md.
@@ -48,13 +52,16 @@
 - Qdrant has no API key. Its port is bound to 127.0.0.1 only.
 - The backend image is about 1.7 GB, mostly the embedding model and its runtime.
 - Groq's free limits are low: the router model is refused after 100 requests a day (seen on
-  2026-12-28). Requests then move to Gemini, which also refused a few calls during test runs. When
-  both fail, the chat hands over to a person. Gemini's free tier allows 500 requests a day.
+  2026-12-28). Requests then move to Gemini, whose free tier allows 500 requests a day for each
+  model, and then to the backup Gemini model. On 2026-12-28 the free models were also overloaded
+  at times: calls timed out, and when every provider fails the chat hands over to a person.
+- A question about how refunds work can be taken for a request to refund and passed to a person
+  (seen in the eval, question en-a14).
 - Routing quality differs between providers. The Gemini fallback once returned a follow-up such as
   "and on which days?" without rewriting it, so the question went unanswered.
-- No eval run has finished, so answer quality is not measured. The broken-prompt check has not been
-  run against the real models; with a scripted model the gate does fail on bad answers.
-- A full eval run needs about 150 model calls, more than the free daily quota leaves after testing.
+- Answer quality is measured for the backup model only, on synthetic questions that also helped
+  tune one prompt rule. The main model has not completed a full eval run.
+- A full eval run needs about 160 model calls, more than the free daily quota leaves after testing.
 - Traces hold the customer's message, the history and the document passages. Only phone numbers,
   email addresses and Aadhaar-like numbers are masked: names and addresses are not. All businesses
   share one LangSmith project, so traces are for the operator only.
@@ -62,7 +69,7 @@
   output of that run was not kept, so the cause is not known.
 - Dashboard: there is one staff user per business, made from the command line. There is no way to
   add staff, or to change or reset a password.
-- Tickets cannot be closed or assigned from the dashboard.
+- Tickets cannot be assigned to a particular member of staff.
 - Sign-in attempts are limited per email address, so someone who knows an address can keep its owner
   out for a minute at a time.
 - Cost per conversation counts only calls made after this was added; earlier calls count in the

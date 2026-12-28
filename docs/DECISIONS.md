@@ -124,7 +124,7 @@ The app turns LangChain's default tracing off and enables it only around the age
 client that masks personal data. An environment variable alone cannot send unmasked text.
 
 ## The eval judges with a different model family
-Groq answers and Gemini judges, so a model does not grade itself. Numbers are checked in code
+By default Groq answers and Gemini judges, so a model does not grade itself. Numbers are checked in code
 first: a wrong fee is wrong whatever the judge says.
 
 ## The eval stops rather than guess
@@ -142,3 +142,26 @@ phone numbers still there after another signed in on the same tab. A full load d
 
 ## Cost is tied to a conversation when the call is made
 The conversation's id is held for the length of one reply and written on every model call in it.
+
+## A second Gemini model as the last resort
+Free daily limits are counted per model, and both first choices ran out on 2026-12-28. A third
+provider, `gemini-3.1-flash-lite`, keeps the chat answering. It is not the main choice because
+Google lists it for shutdown no earlier than 2027-05-07. `GEMINI_BACKUP_MODEL=` turns it off.
+
+## The eval judge is one fixed model
+The judge is `gemini-3.1-flash-lite`, set in `evals/run.py`, not in the app's settings, so that
+runs are graded alike whatever model answers. `--backup` answers with that same model, which then
+grades its own replies: the numbers and citations are still checked in code.
+
+## Staff remove a document instead of editing it
+Removing deletes its chunks from the vector store first, then the row, so an interrupted removal
+can simply be tried again. A document still being read cannot be removed, because the import would
+add its chunks afterwards.
+
+## One open ticket per conversation, enforced by the database
+A check before inserting lets two messages that arrive together both pass it. A partial unique
+index does not; the slower one adds to the ticket the faster one opened.
+
+## The widget is limited per visitor
+All visitors of a website send the same widget key, so one busy visitor could use up the limit for
+everyone. Each address is counted on its own, with a higher ceiling for the business as a whole.
