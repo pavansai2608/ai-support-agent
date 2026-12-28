@@ -24,6 +24,12 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      - name: Cache the embedding model
+        uses: actions/cache@v6.1.0
+        with:
+          path: models_cache/e5-small
+          key: e5-${{ hashFiles('backend/rag/model_files.py') }}
+      - run: uv run python -m backend.rag.model_files models_cache/e5-small
       - run: cp .env.example .env
       - name: Start Postgres and Qdrant
         run: docker compose up -d --wait postgres qdrant
@@ -60,11 +66,27 @@ jobs:
           version: "0.12.0"
           enable-cache: true
       - run: uv sync --locked
+      - name: Cache the embedding model
+        uses: actions/cache@v6.1.0
+        with:
+          path: models_cache/e5-small
+          key: e5-${{ hashFiles('backend/rag/model_files.py') }}
+      - run: uv run python -m backend.rag.model_files models_cache/e5-small
       - run: cp .env.example .env
+      - name: Add the LLM keys, when the repository has them
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -n "$GROQ_API_KEY" ] && [ -n "$GEMINI_API_KEY" ]; then
+            printf 'GROQ_API_KEY=%s\nGEMINI_API_KEY=%s\n' "$GROQ_API_KEY" "$GEMINI_API_KEY" >> .env
+          else
+            echo "::warning title=Real-model tests skipped::GROQ_API_KEY and GEMINI_API_KEY secrets are not set, so no answer was checked against a real model."
+          fi
       - name: Build images and start every service
         run: docker compose up --build -d --wait --wait-timeout 300
       - name: End-to-end tests
-        run: uv run pytest -m e2e
+        run: uv run pytest -m e2e -rs
       - name: Service logs
         if: failure()
         run: docker compose logs --no-color --tail 200

@@ -4,5 +4,7 @@
 !uv.lock
 !alembic.ini
 !backend
+!models_cache
+models_cache/**/.cache
 **/__pycache__
 backend/tests
