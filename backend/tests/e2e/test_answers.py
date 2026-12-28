@@ -11,6 +11,8 @@ import httpx
 import pytest
 from dotenv import load_dotenv
 
+from backend.tests.e2e.pacing import stay_under_model_rate_limits
+
 load_dotenv()
 
 pytestmark = [
@@ -75,6 +77,7 @@ def clinic() -> dict:
 
 
 def ask(headers: dict, question: str) -> dict:
+    stay_under_model_rate_limits()
     response = httpx.post(f"{API}/v1/chat", json={"message": question}, headers=headers, timeout=90)
     assert response.status_code == 200, response.text
     body = response.json()
@@ -162,6 +165,7 @@ def test_telugu_and_hindi_typed_in_english_letters(clinic, message, language):
 
 def test_follow_up_question_uses_the_conversation(clinic):
     first = ask(clinic["headers"], "What is the dentist's consultation fee?")
+    stay_under_model_rate_limits()
     response = httpx.post(
         f"{API}/v1/chat",
         json={"message": "and on which days?", "conversation_id": first["conversation_id"]},

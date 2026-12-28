@@ -83,12 +83,14 @@ jobs:
           else
             echo "::warning title=Real-model tests skipped::GROQ_API_KEY and GEMINI_API_KEY secrets are not set, so no answer was checked against a real model."
           fi
+      - name: Set up payments for testing, with links that do not work
+        run: printf 'FAKE_PAYMENTS=true\nRAZORPAY_WEBHOOK_SECRET=ci-only-%s\n' "$GITHUB_RUN_ID" >> .env
       - name: Build images and start every service
         run: docker compose up --build -d --wait --wait-timeout 300
       - name: End-to-end tests
         run: uv run pytest -m e2e -rs
         env:
-          E2E_PAUSE_SECONDS: "4"
+          E2E_PAUSE_SECONDS: "5"
       - name: Service logs
         if: failure()
         run: docker compose logs --no-color --tail 200
