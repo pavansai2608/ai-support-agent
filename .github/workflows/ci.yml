@@ -95,6 +95,11 @@ jobs:
         run: uv run pytest -m e2e -rs
         env:
           E2E_PAUSE_SECONDS: "5"
+      # Skips itself, with a warning, when there are no keys and no recorded replies.
+      - name: Eval gate on the small set
+        run: uv run python evals/run.py --subset ci
+        env:
+          E2E_PAUSE_SECONDS: "5"
       - name: Service logs
         if: failure()
         run: docker compose logs --no-color --tail 200

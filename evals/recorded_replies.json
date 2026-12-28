@@ -1,0 +1,24 @@
+{
+ "071bbff0cd73a4faaab35dbcd1b04e4288fcac942e250372fff4b05984503602": {
+  "content": "{\"route\":\"faq\",\"language\":\"en\",\"english_query\":\"How much does it cost to see a general physician?\"}",
+  "usage": {
+   "input_tokens": 577,
+   "output_token_details": {
+    "reasoning": 38
+   },
+   "output_tokens": 71,
+   "total_tokens": 648
+  }
+ },
+ "fd87841af1ca35a5bbbfb0cd0d1a8095fc31229e87367c8fd79b9a7d1279e34c": {
+  "content": "{\"answerable\":true,\"answer\":\"A general physician consultation costs Rs. 400.\",\"citations\":[1]}",
+  "usage": {
+   "input_tokens": 588,
+   "output_token_details": {
+    "reasoning": 17
+   },
+   "output_tokens": 49,
+   "total_tokens": 637
+  }
+ }
+}
