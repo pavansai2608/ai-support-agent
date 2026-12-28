@@ -150,6 +150,7 @@ def test_a_chat_books_a_slot_and_a_signed_webhook_marks_it_paid(harness, clinic)
     assert "phone number" in phone["reply"]
     summary = clinic.say(PHONE, conversation)
     assert "5:00 PM, Rs. 300. Reply yes" in summary["reply"]
+    assert summary["booking"]["state"] == "confirm" and summary["booking"]["price"] == "Rs. 300"
     assert clinic.bookings() == []  # nothing is booked before the yes
 
     booked = clinic.say("yes", conversation)
@@ -157,6 +158,9 @@ def test_a_chat_books_a_slot_and_a_signed_webhook_marks_it_paid(harness, clinic)
     assert booked["route"] == "booking"
     assert f"Your reference is {booking.id.hex[:8].upper()}" in booked["reply"]
     assert booking.payment_link_url in booked["reply"]
+    assert booked["booking"]["state"] == "booked" and booked["booking"]["payment_due"]
+    assert booked["booking"]["payment_url"] == booking.payment_link_url
+    assert booked["booking"]["reference"] == booking.id.hex[:8].upper()
     assert (booking.price_paise, booking.contact) == (30000, PHONE)
     assert booking.starts_at.astimezone(IST).hour == 17
     assert booking.payment_status == "unpaid"
@@ -319,6 +323,13 @@ def test_one_business_cannot_continue_anothers_booking(harness, clinic):
     assert clinic.bookings() == [] and other.bookings() == []
 
 
+def test_widget_info_names_only_the_business_of_the_key(harness, clinic):
+    other = Clinic(harness, "Lakshmi Dental")
+    info = harness.client.get("/v1/widget-info", headers=other.business.widget)
+    assert info.json() == {"business": "Lakshmi Dental"}
+    assert harness.client.get("/v1/widget-info").status_code == 401
+
+
 def test_widget_key_cannot_change_booking_settings(harness, clinic):
     response = harness.client.put(
         "/v1/booking-settings", json=SETTINGS, headers=clinic.business.widget
@@ -419,3 +430,16 @@ def test_a_business_without_services_hands_over(harness):
         "/v1/chat", json={"message": "book me in"}, headers=plain.widget
     ).json()
     assert body["ticket"]
+
+
+def test_a_free_booking_asks_for_no_payment(clinic):
+    free = {"name": "Follow-up visit", "price_paise": 0, "minutes": 30}
+    response = clinic.harness.client.put(
+        "/v1/booking-settings", json=SETTINGS | {"services": [free]}, headers=clinic.business.secret
+    )
+    assert response.status_code == 200, response.text
+    wanted = wants(service="Follow-up visit", day="tomorrow", hour=5, period="pm")
+    summary = clinic.ask_to_book(extract=wanted)
+    booked = clinic.say("yes", summary["conversation_id"])
+    assert booked["booking"]["state"] == "booked"
+    assert not booked["booking"]["payment_due"] and booked["booking"]["payment_url"] is None

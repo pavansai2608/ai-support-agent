@@ -28,7 +28,7 @@ from backend.agents.slots import (
     show_date,
     show_time,
 )
-from backend.agents.state import ChatState
+from backend.agents.state import ChatState, Slip
 from backend.db.models import Booking, Service, Tenant
 from backend.integrations.calendar import CalendarError
 from backend.integrations.payments import PaymentError
@@ -159,6 +159,8 @@ async def book(services: Services, state: ChatState) -> ChatState:
             apply_request(services, tenant, offered, draft, wanted)
         if state.get("contact"):
             draft["contact"] = state["contact"]
+        elif state.get("sender") and not draft.get("contact"):
+            draft["contact"] = state["sender"]
         draft["language"] = {"code": state["language"].code, "latin": state["language"].latin}
         result = await next_step(services, state, tenant, offered, draft)
     except CalendarError as error:
@@ -219,14 +221,15 @@ async def next_step(
 
     draft["awaiting"] = True
     draft["price_paise"] = service.price_paise
-    return answer(
-        state,
-        messages.CONFIRM,
+    slip = Slip(
+        state="confirm",
         service=service.name,
         date=show_date(day),
         time=show_time(start),
         price=rupees(service.price_paise),
     )
+    words = {key: value for key, value in slip.items() if key != "state"}
+    return answer(state, messages.CONFIRM, **words) | {"booking": slip}
 
 
 async def confirm(
@@ -277,6 +280,16 @@ async def confirm(
     if booking.price_paise:
         payment = await payment_text(services, state, service, booking)
         result["reply"] = f"{result['reply']} {payment}"
+    result["booking"] = Slip(
+        state="booked",
+        service=service.name,
+        date=show_date(day),
+        time=show_time(start),
+        price=rupees(booking.price_paise),
+        reference=reference(booking.id),
+        payment_url=booking.payment_link_url,
+        payment_due=booking.price_paise > 0,
+    )
     return result
 
 
@@ -320,6 +333,11 @@ async def payment_text(
 ) -> str:
     language: Language = state["language"]
     price = rupees(booking.price_paise)
+    todo = f"Send payment details for booking {reference(booking.id)}: {service.name}, {price}"
+    if state.get("channel") == "voice":
+        # A web address cannot be read out, so staff send the payment details.
+        await open_ticket(services, state, "send payment details", todo, booking.contact)
+        return messages.fixed(messages.PAY_LATER, language)
     if services.payments is None:
         return messages.fixed(messages.PAY_LATER, language)
     try:
@@ -328,7 +346,8 @@ async def payment_text(
         )
     except PaymentError as error:
         logger.warning("could not create a payment link: %s", error)
-        await open_ticket(services, state, "payment link failed")
+        await open_ticket(services, state, "payment link failed", todo, booking.contact)
         return messages.fixed(messages.PAY_LATER, language)
     await change_booking(services, booking, payment_link_id=link.id, payment_link_url=link.url)
+    booking.payment_link_url = link.url
     return messages.fixed(messages.PAY_NOW, language, price=price, url=link.url)

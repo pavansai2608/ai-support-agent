@@ -48,7 +48,7 @@ def create_business(name: str) -> dict:
         "python", "-m", "backend.tenants.create",
         "--name", name, "--slug", slug, "--email", f"{slug}@example.com",
     )  # fmt: skip
-    return json.loads(output)
+    return json.loads(output) | {"slug": slug}
 
 
 def wait_until_imported(headers: dict, document: dict) -> dict:

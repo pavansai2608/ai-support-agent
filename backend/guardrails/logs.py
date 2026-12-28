@@ -1,6 +1,7 @@
 """Masks personal data in every log line, including tracebacks."""
 
 import logging
+import re
 
 from backend.guardrails.pii import mask
 
@@ -16,7 +17,12 @@ class MaskingFormatter(logging.Formatter):
         return mask_log_line(self.inner.format(record))
 
 
+# Meta puts the webhook verify token in the address, which the access log records.
+TOKEN_IN_URL = re.compile(r"(verify_token=)[^&\s\"]+")
+
+
 def mask_log_line(line: str) -> str:
+    line = TOKEN_IN_URL.sub(r"\1[SECRET]", line)
     # The timestamp is kept as it is; masking starts after it.
     head, separator, rest = line.partition(" ")
     time_part, separator2, message = rest.partition(" ")

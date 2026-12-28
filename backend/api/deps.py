@@ -26,7 +26,15 @@ def get_services(request: Request) -> Services:
 ServicesDep = Annotated[Services, Depends(get_services)]
 
 
+def limit_by_address(request: Request, purpose: str) -> None:
+    """For calls that carry no valid key, so they can only be counted by where they come from."""
+    client = request.client.host if request.client else "unknown"
+    if not request.app.state.limiter.allow(f"{purpose}:{client}"):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many requests")
+
+
 async def get_caller(
+    request: Request,
     services: ServicesDep,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> Caller:
@@ -38,6 +46,7 @@ async def get_caller(
         async with services.sessions() as session:
             tenant = await find(session, key)
     if tenant is None:
+        limit_by_address(request, "bad-key")  # slows down guessing
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing or unknown API key")
     return Caller(tenant, is_secret)
 

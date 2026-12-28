@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Request, status
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import select, update
 
-from backend.api.deps import ServicesDep
+from backend.api.deps import ServicesDep, limit_by_address
 from backend.db.models import Booking
 from backend.integrations.payments import valid_signature
 
@@ -37,9 +37,7 @@ class Event(BaseModel):
 
 @router.post("/razorpay")
 async def razorpay(request: Request, services: ServicesDep) -> dict[str, str]:
-    client = request.client.host if request.client else "unknown"
-    if not request.app.state.limiter.allow(f"webhook:{client}"):
-        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many requests")
+    limit_by_address(request, "webhook")
     secret = services.settings.razorpay_webhook_secret.get_secret_value()
     if not secret:
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Payments are not set up")

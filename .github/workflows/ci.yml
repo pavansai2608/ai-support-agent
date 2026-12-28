@@ -85,6 +85,10 @@ jobs:
           fi
       - name: Set up payments for testing, with links that do not work
         run: printf 'FAKE_PAYMENTS=true\nRAZORPAY_WEBHOOK_SECRET=ci-only-%s\n' "$GITHUB_RUN_ID" >> .env
+      - name: Set up WhatsApp and voice for testing, with throwaway secrets
+        run: printf 'FAKE_WHATSAPP=true\nWHATSAPP_APP_SECRET=ci-only-%s\nWHATSAPP_VERIFY_TOKEN=ci-only-%s\nVAPI_WEBHOOK_SECRET=ci-only-%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ID" "$GITHUB_RUN_ID" >> .env
+      - name: Install the browser for the widget tests
+        run: uv run playwright install --with-deps chromium
       - name: Build images and start every service
         run: docker compose up --build -d --wait --wait-timeout 300
       - name: End-to-end tests

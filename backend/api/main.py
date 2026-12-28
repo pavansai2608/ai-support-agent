@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import update
 
-from backend.api import bookings, chat, documents, health, webhooks
+from backend.api import bookings, chat, documents, health, voice, webhooks, whatsapp
 from backend.api.rate_limit import RateLimiter
 from backend.db.engine import build_engine, ping_database
 from backend.db.models import Document
@@ -17,6 +17,7 @@ from backend.db.session import SessionFactory, build_session_factory
 from backend.guardrails.logs import setup_logging
 from backend.integrations.calendar import GoogleCalendar
 from backend.integrations.payments import FakePayments, Razorpay
+from backend.integrations.whatsapp import FakeWhatsApp, WhatsAppCloud
 from backend.llm.client import LLMClient
 from backend.llm.providers import build_providers
 from backend.rag.embeddings import E5Embedding, load_tokenizer
@@ -59,6 +60,16 @@ def build_payments(settings: Settings) -> Razorpay | FakePayments | None:
     return None
 
 
+def build_whatsapp(settings: Settings) -> WhatsAppCloud | FakeWhatsApp | None:
+    token = settings.whatsapp_access_token.get_secret_value()
+    if token:
+        return WhatsAppCloud(token, settings.integration_timeout_seconds)
+    if settings.fake_whatsapp:
+        logger.warning("FAKE_WHATSAPP is on: replies are logged, not sent")
+        return FakeWhatsApp()
+    return None
+
+
 def build_services(settings: Settings, sessions: SessionFactory, qdrant) -> Services:
     tokenizers = {}
 
@@ -73,6 +84,7 @@ def build_services(settings: Settings, sessions: SessionFactory, qdrant) -> Serv
     return Services(
         calendar=build_calendar(settings),
         payments=build_payments(settings),
+        whatsapp=build_whatsapp(settings),
         settings=settings,
         sessions=sessions,
         vectors=TenantVectorStore(qdrant, settings.qdrant_collection),
@@ -135,4 +147,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(chat.router)
     app.include_router(bookings.router)
     app.include_router(webhooks.router)
+    app.include_router(whatsapp.router)
+    app.include_router(voice.router)
     return app

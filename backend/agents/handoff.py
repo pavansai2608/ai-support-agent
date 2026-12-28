@@ -14,8 +14,18 @@ def reference(ticket_id: uuid.UUID) -> str:
     return ticket_id.hex[:8].upper()
 
 
-async def open_ticket(services: Services, state: ChatState, reason: str) -> uuid.UUID:
-    """One open ticket per conversation: asking twice does not create a second one."""
+async def open_ticket(
+    services: Services,
+    state: ChatState,
+    reason: str,
+    note: str | None = None,
+    contact: str | None = None,
+) -> uuid.UUID:
+    """One open ticket per conversation: asking twice does not create a second one.
+
+    A `note` is something staff must do, so it is added to a ticket that is already open.
+    """
+    contact = contact or state.get("contact") or state.get("sender") or None
     async with services.sessions() as session:
         ticket = await session.scalar(
             select(Ticket).where(
@@ -29,10 +39,15 @@ async def open_ticket(services: Services, state: ChatState, reason: str) -> uuid
                 tenant_id=state["tenant_id"],
                 conversation_id=state["conversation_id"],
                 reason=reason,
-                summary=(state.get("english_query") or state["message"])[:1000],
-                contact=state.get("contact"),
+                summary=(note or state.get("english_query") or state["message"])[:1000],
+                contact=contact,
             )
             session.add(ticket)
+            await session.commit()
+        elif note:
+            ticket.summary = f"{ticket.summary}\n{note}"[:2000]
+            if contact and contact not in (ticket.contact or ""):
+                ticket.contact = ", ".join(filter(None, [ticket.contact, contact]))[:500]
             await session.commit()
         return ticket.id
 

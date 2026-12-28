@@ -1,6 +1,7 @@
 """The chat endpoint used by servers and the website widget."""
 
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field, field_validator
@@ -25,6 +26,21 @@ class ChatIn(BaseModel):
         return value.strip()
 
 
+class BookingSlip(BaseModel):
+    state: Literal["confirm", "booked"]
+    service: str
+    date: str
+    time: str
+    price: str
+    reference: str | None = None
+    payment_url: str | None = None
+    payment_due: bool = False
+
+
+class WidgetInfo(BaseModel):
+    business: str
+
+
 class ChatOut(BaseModel):
     conversation_id: uuid.UUID
     reply: str
@@ -33,6 +49,13 @@ class ChatOut(BaseModel):
     answered: bool
     citations: list[Citation]
     ticket: str | None
+    booking: BookingSlip | None = None
+
+
+@router.get("/widget-info", response_model=WidgetInfo)
+async def widget_info(caller: ChatCaller) -> WidgetInfo:
+    """The name shown at the top of the chat. Also tells the page whether its key works."""
+    return WidgetInfo(business=caller.tenant.name)
 
 
 @router.post("/chat", response_model=ChatOut)
@@ -51,4 +74,5 @@ async def chat(body: ChatIn, caller: ChatCaller, services: ServicesDep) -> ChatO
         answered=state["answered"],
         citations=state["citations"],
         ticket=reference(ticket) if ticket else None,
+        booking=state.get("booking"),
     )

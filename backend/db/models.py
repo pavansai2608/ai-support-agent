@@ -34,6 +34,8 @@ class Tenant(Base):
     closed_weekdays: Mapped[list[int]] = mapped_column(ARRAY(Integer), server_default="{}")
     # Set only by the operator: the service account can see every calendar shared with it.
     calendar_id: Mapped[str | None] = mapped_column(String(200), unique=True)
+    # Set only by the operator: messages to this WhatsApp number belong to this business.
+    whatsapp_phone_number_id: Mapped[str | None] = mapped_column(String(40), unique=True)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
@@ -94,6 +96,8 @@ class Conversation(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
     tenant_id: Mapped[uuid.UUID] = tenant_column()
     channel: Mapped[str] = mapped_column(String(20))  # "api", "widget", "whatsapp", "voice"
+    # The channel's own name for this conversation: a WhatsApp sender or a call id.
+    external_id: Mapped[str | None] = mapped_column(String(128), index=True)
     # A booking being collected over several messages.
     booking_draft: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
@@ -101,6 +105,16 @@ class Conversation(Base):
 
 def conversation_column() -> Mapped[uuid.UUID]:
     return mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"), index=True)
+
+
+class ReceivedMessage(Base):
+    """Ids of messages already taken in, so a repeated delivery is answered once."""
+
+    __tablename__ = "received_messages"
+
+    id: Mapped[str] = mapped_column(String(200), primary_key=True)
+    tenant_id: Mapped[uuid.UUID] = tenant_column()
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
 class Message(Base):

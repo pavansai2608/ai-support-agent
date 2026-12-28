@@ -29,6 +29,31 @@ async def load_history(
         return [(role, content) for role, content in reversed(rows.all())]
 
 
+async def find_conversation(
+    services: Services, tenant_id: uuid.UUID, channel: str, external_id: str
+) -> uuid.UUID:
+    """The conversation a WhatsApp sender or a call already has, or a new one."""
+    async with services.sessions() as session:
+        found = await session.scalar(
+            select(Conversation.id)
+            .where(
+                Conversation.tenant_id == tenant_id,
+                Conversation.channel == channel,
+                Conversation.external_id == external_id,
+            )
+            .order_by(Conversation.created_at.desc())
+            .limit(1)
+        )
+        if found is None:
+            conversation = Conversation(
+                tenant_id=tenant_id, channel=channel, external_id=external_id
+            )
+            session.add(conversation)
+            await session.commit()
+            found = conversation.id
+        return found
+
+
 async def open_conversation(
     services: Services, tenant_id: uuid.UUID, conversation_id: uuid.UUID | None, channel: str
 ) -> uuid.UUID:
@@ -57,6 +82,7 @@ async def reply_to(
     message: str,
     conversation_id: uuid.UUID | None,
     channel: str,
+    sender: str | None = None,
 ) -> ChatState:
     """Every channel sends customer messages through here."""
     started = time.perf_counter()
@@ -73,6 +99,8 @@ async def reply_to(
             message=masked.text,
             contact=contact_details(masked),
             history=history,
+            channel=channel,
+            sender=sender or "",
         ),
     )
     shared = {

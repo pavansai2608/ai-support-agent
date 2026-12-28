@@ -1,4 +1,4 @@
-"""Real calls to Google Calendar and Razorpay test mode. Skipped, loudly, without their keys."""
+"""Real calls to Google Calendar, Razorpay test mode and WhatsApp. Skipped without their keys."""
 
 import uuid
 from datetime import datetime, timedelta
@@ -8,6 +8,7 @@ import pytest
 
 from backend.integrations.calendar import GoogleCalendar
 from backend.integrations.payments import Razorpay
+from backend.integrations.whatsapp import WhatsAppCloud
 from backend.settings import get_settings
 
 pytestmark = pytest.mark.e2e
@@ -38,3 +39,17 @@ async def test_live_razorpay_payment_link():
     razorpay = Razorpay(settings.razorpay_key_id, secret, 15)
     link = await razorpay.create_link(100, uuid.uuid4().hex, "Test booking", "9999999999")
     assert link.id.startswith("plink_") and link.url.startswith("https://")
+
+
+@pytest.mark.anyio
+async def test_live_whatsapp_reply():
+    settings = get_settings()
+    token = settings.whatsapp_access_token.get_secret_value()
+    number, recipient = settings.whatsapp_phone_number_id, settings.whatsapp_test_recipient
+    if not (token and number and recipient):
+        pytest.skip(
+            "PENDING live test: set WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID and "
+            "WHATSAPP_TEST_RECIPIENT"
+        )
+    # The recipient must have written to the number in the last 24 hours.
+    await WhatsAppCloud(token, 15).send_text(number, {"to": recipient}, "Test message")

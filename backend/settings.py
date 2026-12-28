@@ -64,6 +64,14 @@ class Settings(BaseSettings):
     # Local testing only: invent payment links that do not work.
     fake_payments: bool = False
     integration_timeout_seconds: float = 10.0
+    whatsapp_access_token: SecretStr = SecretStr("")
+    whatsapp_app_secret: SecretStr = SecretStr("")  # signs incoming webhooks
+    whatsapp_verify_token: SecretStr = SecretStr("")  # typed into Meta when adding the webhook
+    whatsapp_phone_number_id: str = ""  # used by the live test
+    whatsapp_test_recipient: str = ""  # used by the live test
+    # Local testing only: log replies instead of sending them.
+    fake_whatsapp: bool = False
+    vapi_webhook_secret: SecretStr = SecretStr("")  # Vapi sends it on every request
 
     # Limits
     max_upload_mb: int = 10
