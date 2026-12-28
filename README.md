@@ -6,16 +6,21 @@ A customer support agent for Indian small businesses. A business uploads its doc
 and the agent answers customers in Telugu, Hindi or English, takes actions such as bookings, and
 hands over to a person when it is unsure.
 
-**Status:** phase 7 of 8. A business can add PDFs and web pages; customers get cited answers in
-Telugu, Hindi or English through a website chat widget, WhatsApp, voice or the API, book a time
-and get a payment link, or reach a person. Staff see conversations, tickets, cost and reply times on
-a dashboard. The evaluation is built but has not finished a run. Google Calendar, Razorpay, WhatsApp, Vapi and LangSmith are not yet
-tested against the real services
-([pending live tests](docs/PENDING_LIVE_TESTS.md)). See [PLAN.md](PLAN.md).
+**Status:** all eight phases are built. A business can add PDFs and web pages; customers get cited
+answers in Telugu, Hindi or English through a website chat widget, WhatsApp, voice or the API,
+book a time and get a payment link, or reach a person. Staff see conversations, tickets, cost and
+reply times on a dashboard.
+
+Not finished:
+
+- The evaluation has not completed a run, so no accuracy is claimed.
+- The last full run of the real-model tests did not pass: the free model quota ran out.
+- Google Calendar, Razorpay, WhatsApp, Vapi and LangSmith have not been tried against the real
+  services, and nothing has been deployed.
+
+[Pending live tests](docs/PENDING_LIVE_TESTS.md) lists what is left. See [PLAN.md](PLAN.md).
 
 ## Architecture
-
-The planned design. The admin dashboard does not exist yet.
 
 ```mermaid
 flowchart LR
@@ -116,7 +121,11 @@ Over HTTPS keep `SECURE_COOKIES=true`; `false` is for local HTTP only.
 
 ## Tests
 
-The tests use the embedding model. Download it once (about 490 MB):
+Install the packages, then download the embedding model once (about 490 MB):
+
+```bash
+uv sync
+```
 
 ```bash
 uv run python -m backend.rag.model_files models_cache/e5-small
@@ -129,14 +138,10 @@ docker compose -f infra/docker-compose.yml up -d --wait postgres qdrant
 ```
 
 ```bash
-uv sync
-```
-
-```bash
 uv run ruff check . && uv run ruff format --check . && uv run pytest
 ```
 
-The end-to-end tests need the whole stack running, and a browser for the widget tests
+The end-to-end tests need the whole stack running, and a browser for the widget and dashboard tests
 (`uv run playwright install chromium`, once). They call the real models and are skipped,
 with a message, when the keys are missing:
 
@@ -184,5 +189,7 @@ contact details are left out altogether. Without a key nothing is sent.
 
 ## More
 
+- [Deploying on AWS](docs/DEPLOY_AWS.md) (notes only; not deployed)
+- [Pending live tests](docs/PENDING_LIVE_TESTS.md)
 - [Design decisions](docs/DECISIONS.md)
 - [Known limitations](docs/KNOWN_LIMITATIONS.md)

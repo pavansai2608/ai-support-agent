@@ -1,12 +1,10 @@
 # Known limitations
 
-- No widget, WhatsApp, voice or dashboard yet.
+- Nothing has been deployed. The steps in DEPLOY_AWS.md have not been run on a server, and there
+  has been no load test.
 - The fixed Telugu and Hindi replies have not been checked by a native speaker.
 - Romanised Telugu or Hindi may be taken for the wrong language, especially in very short messages.
-- Tickets can be created but not yet viewed or closed outside the database.
 - Two messages sent at once in one conversation could open two tickets.
-- No eval gate yet, so answer quality is not measured. The end-to-end and red-team questions pass;
-  that is not an accuracy number.
 - Attack patterns cover common wordings only. A new phrasing depends on the router model, which can
   be wrong in both directions.
 - Masking covers phone numbers, emails, Aadhaar-like numbers, card numbers and PANs. Names and

@@ -50,6 +50,8 @@ Groq (100 requests a day for each model) and Gemini (500 a day) were used up on 
 last full run that day: 29 passed, 17 failed because no model would answer, 3 skipped for missing
 integration keys. It does not count as a pass.
 - [ ] `E2E_PAUSE_SECONDS=12 uv run pytest -m e2e -rs`, after the stack has been rebuilt.
+- [ ] The work from booking onwards is on feature branches. Merge the latest one into `main` only
+      after these and the evaluation pass.
 - [ ] Booking in Hindi has not yet passed end to end. English and Telugu have.
 
 ## CI
