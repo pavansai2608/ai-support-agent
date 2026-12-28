@@ -14,6 +14,7 @@ class ChatState(TypedDict, total=False):
     message: str  # personal data already replaced by placeholders
     contact: str  # the real phone numbers or emails found in the message, for the ticket
     history: list[tuple[str, str]]  # (role, content), oldest first
+    booking_active: bool  # a booking is half collected in this conversation
 
     route: str
     language: Language
