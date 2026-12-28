@@ -20,6 +20,11 @@ export default function Home() {
           Open the demo clinic page
         </Link>
       </p>
+      <p className="mt-2">
+        <Link href="/login" className="font-medium text-primary underline underline-offset-4">
+          Staff sign in
+        </Link>
+      </p>
     </main>
   );
 }
