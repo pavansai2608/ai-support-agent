@@ -53,3 +53,7 @@ markers = [
     "integration: needs the Postgres and Qdrant containers",
     "e2e: needs the whole compose stack running",
 ]
+
+[tool.uv]
+# NLTK (used by the text splitter) refuses hardlinked files, the default on Linux.
+link-mode = "copy"
