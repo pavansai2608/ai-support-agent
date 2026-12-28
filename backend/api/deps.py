@@ -1,0 +1,58 @@
+"""Who is calling, and may they do this."""
+
+from dataclasses import dataclass
+from typing import Annotated
+
+from fastapi import Depends, HTTPException, Request, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+from backend.db.models import Tenant
+from backend.services import Services
+from backend.tenants.service import find_by_api_key, find_by_widget_key
+
+bearer = HTTPBearer(auto_error=False)
+
+
+@dataclass
+class Caller:
+    tenant: Tenant
+    is_secret: bool  # False for the public widget key, which may only chat
+
+
+def get_services(request: Request) -> Services:
+    return request.app.state.services
+
+
+ServicesDep = Annotated[Services, Depends(get_services)]
+
+
+async def get_caller(
+    services: ServicesDep,
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+) -> Caller:
+    key = credentials.credentials if credentials else ""
+    tenant = None
+    is_secret = key.startswith("sk_")
+    if key.startswith(("sk_", "pk_")) and len(key) <= 100:
+        find = find_by_api_key if is_secret else find_by_widget_key
+        async with services.sessions() as session:
+            tenant = await find(session, key)
+    if tenant is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing or unknown API key")
+    return Caller(tenant, is_secret)
+
+
+def rate_limited(request: Request, caller: Annotated[Caller, Depends(get_caller)]) -> Caller:
+    if not request.app.state.limiter.allow(f"{caller.tenant.id}:{caller.is_secret}"):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many requests, try again soon")
+    return caller
+
+
+def require_secret_key(caller: Annotated[Caller, Depends(rate_limited)]) -> Caller:
+    if not caller.is_secret:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This needs the secret API key")
+    return caller
+
+
+ChatCaller = Annotated[Caller, Depends(rate_limited)]
+AdminCaller = Annotated[Caller, Depends(require_secret_key)]
