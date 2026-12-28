@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     groq_api_key: SecretStr = SecretStr("")
     gemini_api_key: SecretStr = SecretStr("")
     groq_model: str = "openai/gpt-oss-120b"
+    # A second Groq model: Groq counts the daily limit per model. Empty turns it off.
+    groq_backup_model: str = "qwen/qwen3.8-27b"
     gemini_model: str = "gemini-3.5-flash-lite"
     # Tried after gemini_model: its free daily limit is counted separately. Empty turns it off.
     gemini_backup_model: str = "gemini-3.1-flash-lite"

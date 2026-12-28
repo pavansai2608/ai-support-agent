@@ -51,13 +51,16 @@ def _gemini(settings: Settings, model: str) -> Provider | None:
 
 
 def build_providers(settings: Settings, groq_model: str | None = None) -> list[Provider]:
-    built = []
+    """The main model of each listed provider in order, then their backup models in order."""
+    main, backup = [], []
     for name in settings.llm_providers.split(","):
         if name == "groq":
-            built.append(_groq(settings, groq_model or settings.groq_model))
+            first, second = groq_model or settings.groq_model, settings.groq_backup_model
+            build = _groq
         else:
-            built.append(_gemini(settings, settings.gemini_model))
-            backup = settings.gemini_backup_model
-            if backup and backup != settings.gemini_model:
-                built.append(_gemini(settings, backup))
-    return [provider for provider in built if provider is not None]
+            first, second = settings.gemini_model, settings.gemini_backup_model
+            build = _gemini
+        main.append(build(settings, first))
+        if second and second != first:
+            backup.append(build(settings, second))
+    return [provider for provider in main + backup if provider is not None]

@@ -73,7 +73,12 @@ class CouldNotFinish(Exception):
 def providers_for(settings: Settings, name: str, model: str, recording: Recording) -> Provider:
     """The provider with its replies recorded; it can replay without a key."""
     only = settings.model_copy(
-        update={"llm_providers": name, "gemini_model": model, "gemini_backup_model": ""}
+        update={
+            "llm_providers": name,
+            "gemini_model": model,
+            "gemini_backup_model": "",
+            "groq_backup_model": "",
+        }
     )
     live = build_providers(only, model if name == "groq" else None)
     return Provider(name, model, recording.chat(name, model, live[0].chat if live else None))

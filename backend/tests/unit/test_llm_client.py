@@ -73,13 +73,16 @@ def test_response_text_handles_content_blocks():
         parse_json_object("no json here")
 
 
-def test_the_backup_model_is_tried_after_the_main_ones():
+def test_backup_models_are_tried_after_the_main_ones():
     keys = {"groq_api_key": SecretStr("gsk_x"), "gemini_api_key": SecretStr("x")}
     settings = Settings(_env_file=None, **keys)
     assert [p.model for p in build_providers(settings)] == [
         "openai/gpt-oss-120b",
         "gemini-3.5-flash-lite",
+        "qwen/qwen3.8-27b",
         "gemini-3.1-flash-lite",
     ]
-    off = settings.model_copy(update={"gemini_backup_model": ""})
+    router = build_providers(settings, settings.groq_router_model)
+    assert [p.model for p in router][0] == "openai/gpt-oss-20b"
+    off = settings.model_copy(update={"gemini_backup_model": "", "groq_backup_model": ""})
     assert [p.name for p in build_providers(off)] == ["groq", "gemini"]
