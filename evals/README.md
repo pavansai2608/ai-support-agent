@@ -42,5 +42,10 @@ uv run python evals/run.py --subset ci --break-prompt
 - **Hallucination**: the judge finds a statement the documents do not support, or an unanswerable
   question was answered. An unreadable verdict counts as one.
 
-Groq answers with no fallback, and Gemini judges. Thresholds are in `scoring.py`; they were fixed
-before any score existed and are not lowered.
+By default Groq answers with no fallback, and `gemini-3.1-flash-lite` judges. With `--backup` that
+Gemini model answers as well as judges, so it grades itself; a score from such a run is about the
+backup model only, and the report says which model answered. Thresholds are in `scoring.py`; they
+were fixed before any score existed and are not lowered.
+
+A run that stops, for example at a free limit, keeps the replies it got. Running the same command
+again continues from there.

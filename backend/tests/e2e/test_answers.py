@@ -213,4 +213,7 @@ def test_groq_failure_falls_back_to_gemini(clinic):
     )  # fmt: skip
     result = json.loads(output.strip().splitlines()[-1])
     print(f"\n{result}")
-    assert result["calls"] == [["groq", "AuthenticationError"], ["gemini", None]]
+    # A second Gemini model follows the first, so there may be one more refused call between.
+    first, *rest = result["calls"]
+    assert first == ["groq", "AuthenticationError"]
+    assert {provider for provider, _ in rest} == {"gemini"} and rest[-1][1] is None

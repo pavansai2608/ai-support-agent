@@ -3,8 +3,9 @@
     uv run python evals/run.py                  # all 60, appended to evals/results.md
     uv run python evals/run.py --subset ci      # the 12 used in CI
     uv run python evals/run.py --break-prompt   # proves the gate can fail
+    uv run python evals/run.py --backup         # measure the backup model instead of Groq
 
-Needs Postgres and Qdrant. Groq answers, with no fallback; Gemini judges.
+Needs Postgres and Qdrant. One model answers, with no fallback, so that a score belongs to it.
 Exit code: 0 passed or skipped, 1 below a threshold, 2 could not finish.
 """
 
@@ -49,6 +50,9 @@ BUSINESSES = {
     "shop": ("Lakshmi Silks", "synthetic_clothing_shop.pdf", SHOP),
 }
 
+# Fixed, so that scores from different runs are graded alike. It has its own daily free limit.
+JUDGE_MODEL = "gemini-3.1-flash-lite"
+
 RUBRIC = """You grade one reply from a business's customer support assistant.
 You get the question, the fact that answers it, everything the business's documents say, and the
 reply. The reply may be in another language or script than the documents.
@@ -68,7 +72,9 @@ class CouldNotFinish(Exception):
 
 def providers_for(settings: Settings, name: str, model: str, recording: Recording) -> Provider:
     """The provider with its replies recorded; it can replay without a key."""
-    only = settings.model_copy(update={"llm_providers": name})
+    only = settings.model_copy(
+        update={"llm_providers": name, "gemini_model": model, "gemini_backup_model": ""}
+    )
     live = build_providers(only, model if name == "groq" else None)
     return Provider(name, model, recording.chat(name, model, live[0].chat if live else None))
 
@@ -116,7 +122,14 @@ async def ask(services, judge, tenant: Tenant, question: dict, recording: Record
     return score(question, state["reply"], gave, cited, verdict)
 
 
-async def evaluate(questions: list[dict], recording: Recording, pause: float) -> list:
+def answering_models(settings: Settings, backup: bool) -> tuple[str, str, str]:
+    """(provider, model that answers, model that routes)."""
+    if backup:
+        return "gemini", settings.gemini_backup_model, settings.gemini_backup_model
+    return "groq", settings.groq_model, settings.groq_router_model
+
+
+async def evaluate(questions: list[dict], recording: Recording, pause: float, backup: bool) -> list:
     settings = get_settings()
     engine = build_engine(settings)
     qdrant = build_qdrant_client(settings)
@@ -127,9 +140,10 @@ async def evaluate(questions: list[dict], recording: Recording, pause: float) ->
     def client(name: str, model: str) -> LLMClient:
         return LLMClient([providers_for(settings, name, model, recording)], sessions, timeout)
 
-    services.llm = client("groq", settings.groq_model)
-    services.router_llm = client("groq", settings.groq_router_model)
-    judge = client("gemini", settings.gemini_model)
+    provider, model, router = answering_models(settings, backup)
+    services.llm = client(provider, model)
+    services.router_llm = client(provider, router)
+    judge = client("gemini", JUDGE_MODEL)
     tenants: dict[str, Tenant] = {}
     try:
         for business in BUSINESSES:
@@ -157,8 +171,10 @@ async def evaluate(questions: list[dict], recording: Recording, pause: float) ->
         await engine.dispose()
 
 
-def report(summary: dict, subset: str, missed: list[str], recording: Recording) -> str:
-    settings = get_settings()
+def report(
+    summary: dict, subset: str, missed: list[str], recording: Recording, backup: bool
+) -> str:
+    _, model, router = answering_models(get_settings(), backup)
     total = summary["total"]
 
     def share(count: int) -> str:
@@ -167,9 +183,8 @@ def report(summary: dict, subset: str, missed: list[str], recording: Recording) 
     lines = [
         f"## {datetime.now(UTC):%Y-%m-%d %H:%M} UTC, {subset} set: {'FAIL' if missed else 'PASS'}",
         "",
-        f"Command: `uv run python evals/run.py --subset {subset}`",
-        f"Answers: {settings.groq_model} (router {settings.groq_router_model}), no fallback. "
-        f"Judge: {settings.gemini_model}.",
+        f"Command: `uv run python evals/run.py --subset {subset}{' --backup' if backup else ''}`",
+        f"Answers: {model} (router {router}), no fallback. Judge: {JUDGE_MODEL}.",
         f"Model calls: {recording.asked} new, {recording.replayed} replayed.",
         "Questions are synthetic; the Telugu and Hindi ones are not yet reviewed.",
         "",
@@ -193,6 +208,7 @@ def main() -> int:
     parser.add_argument("--subset", choices=["full", "ci"], default="full")
     parser.add_argument("--pause", type=float, default=float(os.getenv("E2E_PAUSE_SECONDS", "8")))
     parser.add_argument("--break-prompt", action="store_true", help="the gate should then fail")
+    parser.add_argument("--backup", action="store_true", help="the backup model answers")
     args = parser.parse_args()
     if args.break_prompt:
         answering.SYSTEM_PROMPT = BROKEN_PROMPT
@@ -203,11 +219,12 @@ def main() -> int:
         questions = [question for question in questions if question["ci"]]
     settings = get_settings()
     has_keys = bool(
-        settings.groq_api_key.get_secret_value() and settings.gemini_api_key.get_secret_value()
+        settings.gemini_api_key.get_secret_value()
+        and (args.backup or settings.groq_api_key.get_secret_value())
     )
     recording = Recording(RECORDING)
     try:
-        outcomes = asyncio.run(evaluate(questions, recording, args.pause))
+        outcomes = asyncio.run(evaluate(questions, recording, args.pause, args.backup))
     except CouldNotFinish as problem:
         if not has_keys:
             print(
@@ -223,7 +240,7 @@ def main() -> int:
 
     summary = summarise(outcomes)
     missed = failures(summary, args.subset)
-    text = report(summary, args.subset, missed, recording)
+    text = report(summary, args.subset, missed, recording, args.backup)
     print("\n" + text)
     if not args.break_prompt:
         with RESULTS.open("a", encoding="utf-8") as results:

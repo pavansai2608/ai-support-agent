@@ -1,9 +1,12 @@
 import uuid
 
 import pytest
+from pydantic import SecretStr
 
 from backend.db.models import LLMCall
 from backend.llm.client import LLMClient, LLMUnavailable, parse_json_object, response_text
+from backend.llm.providers import build_providers
+from backend.settings import Settings
 from backend.tests.fakes import FakeChat, MemorySessions, provider
 
 TENANT = uuid.uuid4()
@@ -68,3 +71,15 @@ def test_response_text_handles_content_blocks():
     assert parse_json_object('```json\n{"a": 2}\n```') == {"a": 2}
     with pytest.raises(ValueError):
         parse_json_object("no json here")
+
+
+def test_the_backup_model_is_tried_after_the_main_ones():
+    keys = {"groq_api_key": SecretStr("gsk_x"), "gemini_api_key": SecretStr("x")}
+    settings = Settings(_env_file=None, **keys)
+    assert [p.model for p in build_providers(settings)] == [
+        "openai/gpt-oss-120b",
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+    ]
+    off = settings.model_copy(update={"gemini_backup_model": ""})
+    assert [p.name for p in build_providers(off)] == ["groq", "gemini"]
