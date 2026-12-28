@@ -25,7 +25,8 @@ data/
 *.onnx
 *.bin
 *.safetensors
-models_cache/
+models_cache/*
+!models_cache/.gitkeep
 
 # test output
 test-results/
