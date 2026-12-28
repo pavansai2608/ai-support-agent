@@ -6,9 +6,10 @@ A customer support agent for Indian small businesses. A business uploads its doc
 and the agent answers customers in Telugu, Hindi or English, takes actions such as bookings, and
 hands over to a person when it is unsure.
 
-**Status:** phase 3 of 8. A business can add PDFs and web pages, and customers get cited answers in
-Telugu, Hindi or English through the API, or a ticket when a person is needed. Booking, the
-channels, evaluation and the dashboard are not built yet.
+**Status:** phase 4 of 8. A business can add PDFs and web pages; customers get cited answers in
+Telugu, Hindi or English through the API, book a time and get a payment link, or reach a person.
+The channels, evaluation and dashboard are not built yet. Google Calendar and Razorpay are tested
+only against fakes so far ([pending live tests](docs/PENDING_LIVE_TESTS.md)).
 See [PLAN.md](PLAN.md).
 
 ## Architecture
@@ -67,6 +68,17 @@ curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"m
 
 Send the returned `conversation_id` back with the next message to continue the conversation.
 
+### Booking
+
+Switch booking on by saying when the business is open and what it offers. Prices are in paise.
+
+```bash
+curl -X PUT -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"opens": "09:00", "closes": "20:00", "closed_weekdays": [6], "services": [{"name": "Dentist consultation", "price_paise": 30000, "minutes": 30}]}' http://localhost:8010/v1/booking-settings
+```
+
+A customer can then write "Book a dentist tomorrow at 5 pm". To try payments without Razorpay
+keys, set `FAKE_PAYMENTS=true` in `.env`; the links it makes do not work.
+
 A web page is added with `POST /v1/documents/url` and `{"url": "https://..."}`. Interactive API
 documentation is at <http://localhost:8010/docs>.
 
@@ -102,7 +114,7 @@ uv run pytest -m e2e
 Free model tiers allow only a few calls a minute. If calls are being refused, pace the run:
 
 ```bash
-E2E_PAUSE_SECONDS=4 uv run pytest -m e2e
+E2E_PAUSE_SECONDS=5 uv run pytest -m e2e
 ```
 
 Frontend checks, run inside `frontend/` after `npm ci`:

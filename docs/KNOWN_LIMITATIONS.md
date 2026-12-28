@@ -1,6 +1,6 @@
 # Known limitations
 
-- No booking, widget, WhatsApp, voice or dashboard yet. Booking requests become tickets.
+- No widget, WhatsApp, voice or dashboard yet.
 - The fixed Telugu and Hindi replies have not been checked by a native speaker.
 - Romanised Telugu or Hindi may be taken for the wrong language, especially in very short messages.
 - Tickets can be created but not yet viewed or closed outside the database.
@@ -23,6 +23,14 @@
   using the widget key. Do not import links that contain a private token.
 - Scanned PDFs are rejected. Telugu or Hindi text inside a PDF may be extracted badly.
 - Documents cannot be deleted or replaced yet.
+- A business has one queue: two services cannot be booked for the same time, even with two staff.
+- Cancelling or moving a booking goes to a person.
+- A booking stays when its payment link is never paid; nothing releases the slot.
+- Phone numbers are not verified, so someone could fill the diary with false bookings. Only the
+  request rate is limited.
+- One Razorpay account serves every business.
+- Google Calendar and Razorpay have not been called for real yet; see PENDING_LIVE_TESTS.md.
+- Service names appear as typed by the business, in every language.
 - Imports and rate limits live in the backend process, so only one backend instance is supported.
   An import interrupted by a restart is marked failed.
 - Migrations run at backend startup.
@@ -31,6 +39,6 @@
 - The backend image is about 1.7 GB, mostly the embedding model and its runtime.
 - Groq's free limits are low: the router model is refused after 100 requests a day (seen on
   2026-12-28). Requests then move to Gemini, which also refused a few calls during test runs. When
-  both fail, the chat hands over to a person.
+  both fail, the chat hands over to a person. Gemini's free tier allows 500 requests a day.
 - Routing quality differs between providers. The Gemini fallback once returned a follow-up such as
   "and on which days?" without rewriting it, so the question went unanswered.

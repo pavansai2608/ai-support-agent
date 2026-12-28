@@ -81,3 +81,21 @@ logs and message table see the text. The real values go only to the ticket's con
 On the dev set (`evals/dev_set.jsonl`), answerable questions scored 0.756 to 0.847 and unanswerable
 ones 0.677 to 0.831. No cutoff separates them, so 0.72 only rejects clearly unrelated questions and
 the model's "not in the sources" reply does the main work.
+
+## Booking: the model reads, Python acts
+The model only extracts the service, day and time the customer mentioned. Dates, clock times, free
+slots and prices are computed in Python from the business's settings. A booking is written only
+when the next message after the summary is a plain yes from a fixed list in three languages.
+
+## The database prevents double booking
+A Postgres exclusion constraint (`btree_gist`) refuses two live bookings of one business whose
+times overlap, so two customers saying yes at once cannot both get the slot.
+
+## Integrations call the REST APIs directly
+Razorpay needs two calls and Google Calendar two, so no SDK was added; `google-auth` (already
+installed as a dependency of the Gemini client) signs the Calendar requests. Only Razorpay test
+keys are accepted.
+
+## Calendar ids are set by the operator
+The service account can see every calendar shared with it. If a business could type its own
+calendar id through the API, it could point at another business's calendar.
