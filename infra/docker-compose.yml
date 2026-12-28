@@ -1,0 +1,6 @@
+# Loads the services with values from the .env file at the repository root.
+name: ai-support-agent
+
+include:
+  - path: services.yml
+    env_file: ../.env
