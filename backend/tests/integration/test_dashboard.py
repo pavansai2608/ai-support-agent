@@ -1,10 +1,13 @@
 """Staff sign-in and what the dashboard shows. One business can never see another's."""
 
+import asyncio
+import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import update
 
+from backend.agents.handoff import open_ticket
 from backend.db.models import StaffSession
 from backend.tests.integration.conftest import PASSWORD
 from backend.tests.integration.test_documents_and_chat import route
@@ -124,3 +127,47 @@ def test_signing_out_and_expiry_end_the_session(harness):
 
     harness.run(expire)
     assert harness.client.get("/v1/staff/me", headers=staff).status_code == 401
+
+
+def test_a_ticket_can_be_closed_and_a_new_request_opens_another(harness):
+    clinic, staff = staff_of(harness, "Sunrise Family Clinic")
+    _, outsider = staff_of(harness, "Lakshmi Silks")
+    conversation = talk(harness, clinic, "Please call me back")
+
+    def tickets():
+        return get(harness, "/v1/dashboard/tickets", staff)
+
+    def set_status(headers, ticket, status):
+        path = f"/v1/dashboard/tickets/{ticket}/status"
+        return harness.client.put(path, json={"status": status}, headers=headers)
+
+    first = tickets()[0]["id"]
+    assert set_status(outsider, first, "closed").status_code == 404
+    assert set_status(clinic.secret, first, "closed").status_code == 403
+    assert set_status(staff, first, "done").status_code == 422
+    assert set_status(staff, first, "closed").json()["status"] == "closed"
+
+    harness.client.post(
+        "/v1/chat",
+        json={"message": "Please call me again", "conversation_id": conversation},
+        headers=clinic.widget,
+    )
+    assert [ticket["status"] for ticket in tickets()] == ["open", "closed"]
+    assert tickets()[1]["id"] == first
+    assert set_status(staff, first, "open").status_code == 409
+
+
+def test_two_messages_at_once_open_one_ticket(harness):
+    clinic, staff = staff_of(harness, "Sunrise Family Clinic")
+    conversation = uuid.UUID(talk(harness, clinic, "Please call me back"))
+    state = {"tenant_id": clinic.id, "conversation_id": conversation, "message": "Call me"}
+    tickets = get(harness, "/v1/dashboard/tickets", staff)
+    path = f"/v1/dashboard/tickets/{tickets[0]['id']}/status"
+    harness.client.put(path, json={"status": "closed"}, headers=staff)
+
+    async def together():
+        return await asyncio.gather(
+            *[open_ticket(harness.services, state, "needs a person") for _ in range(5)]
+        )
+
+    assert len(set(harness.run(together))) == 1

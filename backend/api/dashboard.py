@@ -3,12 +3,13 @@
 import uuid
 from datetime import UTC, date, datetime, timedelta
 from enum import IntEnum
-from typing import Annotated
+from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Date, cast, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.api.deps import ServicesDep, StaffCaller
@@ -294,3 +295,29 @@ async def tickets(caller: StaffCaller, services: ServicesDep) -> list[TicketOut]
             .limit(200)
         )
         return [aware(TicketOut.model_validate(each)) for each in rows]
+
+
+class TicketStatus(BaseModel):
+    status: Literal["open", "closed"]
+
+
+@router.put("/tickets/{ticket_id}/status", response_model=TicketOut)
+async def set_ticket_status(
+    ticket_id: uuid.UUID, body: TicketStatus, caller: StaffCaller, services: ServicesDep
+) -> TicketOut:
+    """Closed once staff have dealt with it. A later request then opens a new ticket."""
+    async with services.sessions() as session:
+        ticket = await session.scalar(
+            select(Ticket).where(Ticket.id == ticket_id, Ticket.tenant_id == caller.tenant.id)
+        )
+        if ticket is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "No such ticket")
+        ticket.status = body.status
+        try:
+            await session.commit()
+        except IntegrityError:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                "This conversation already has a newer open request.",
+            ) from None
+        return aware(TicketOut.model_validate(ticket))

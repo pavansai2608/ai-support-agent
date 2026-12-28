@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { AddDocuments, RefreshWhileReading } from "@/components/dashboard/Documents";
 import { Empty, Loading, Title } from "@/components/dashboard/parts";
+import { RemoveDocument } from "@/components/dashboard/RowActions";
 import { type Document, when } from "@/lib/dashboard";
 import { load } from "@/lib/server";
 
@@ -32,6 +33,11 @@ async function List() {
               {document.status === "ready" && `, ${document.chunk_count} passages`}
               {document.error && `. ${document.error}`}
             </span>
+            {document.status !== "processing" && (
+              <div className="mt-2 md:col-start-2 md:justify-self-end">
+                <RemoveDocument id={document.id} name={document.source} />
+              </div>
+            )}
           </li>
         ))}
       </ul>

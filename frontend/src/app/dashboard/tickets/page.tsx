@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Empty, Loading, Title } from "@/components/dashboard/parts";
+import { TicketStatus } from "@/components/dashboard/RowActions";
 import { sentence, type Ticket, when } from "@/lib/dashboard";
 import { load } from "@/lib/server";
 
@@ -31,12 +32,15 @@ async function List() {
           </p>
           <p className="mt-1 font-medium break-words whitespace-pre-wrap">{ticket.summary}</p>
           {ticket.contact && <p className="mt-1">Contact: {ticket.contact}</p>}
-          <Link
-            href={`/dashboard/conversations/${ticket.conversation_id}`}
-            className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
-          >
-            Read the conversation
-          </Link>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <Link
+              href={`/dashboard/conversations/${ticket.conversation_id}`}
+              className="inline-flex min-h-11 items-center text-primary underline underline-offset-4"
+            >
+              Read the conversation
+            </Link>
+            <TicketStatus id={ticket.id} open={ticket.status === "open"} />
+          </div>
         </li>
       ))}
     </ul>

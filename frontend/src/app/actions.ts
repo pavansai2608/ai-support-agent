@@ -84,3 +84,30 @@ export async function addPage(_: FormState, form: FormData): Promise<FormState> 
   revalidatePath("/dashboard/documents");
   return { done: "The page was added." };
 }
+
+const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+export async function removeDocument(_: FormState, form: FormData): Promise<FormState> {
+  const id = String(form.get("id") ?? "");
+  if (!ID.test(id)) return { error: "That did not work. Reload the page." };
+  const response = await staffFetch(`/v1/documents/${id}`, { method: "DELETE" });
+  if (!response.ok && response.status !== 404) return { error: await failure(response) };
+  revalidatePath("/dashboard/documents");
+  return { done: "Removed." };
+}
+
+export async function setTicketStatus(_: FormState, form: FormData): Promise<FormState> {
+  const id = String(form.get("id") ?? "");
+  const status = form.get("status");
+  if (!ID.test(id) || (status !== "open" && status !== "closed")) {
+    return { error: "That did not work. Reload the page." };
+  }
+  const response = await staffFetch(`/v1/dashboard/tickets/${id}/status`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  if (!response.ok) return { error: await failure(response) };
+  revalidatePath("/dashboard/tickets");
+  return { done: status === "closed" ? "Marked as done." : "Opened again." };
+}

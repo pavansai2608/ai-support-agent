@@ -85,6 +85,15 @@ def test_staff_sign_in_add_a_document_and_read_every_page(page: Page):
     links = page.get_by_role("link", name=re.compile("Please ask a person"))
     expect(links).to_have_count(2)
 
+    open_page(page, "Passed to you")
+    page.get_by_role("button", name="Mark as done").filter(visible=True).first.click()
+    expect(page.get_by_role("button", name="Open again").filter(visible=True)).to_have_count(1)
+
+    open_page(page, "Documents")
+    page.get_by_role("button", name="Remove synthetic_clinic.pdf").click()
+    page.get_by_role("button", name="Yes, remove").click()
+    expect(page.get_by_text("Nothing added yet.", exact=False)).to_be_visible()
+
     page.get_by_role("button", name="Sign out").click()
     expect(page).to_have_url(f"{SITE}/login")
     page.goto(f"{SITE}/dashboard")

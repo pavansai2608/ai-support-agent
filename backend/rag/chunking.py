@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Callable
 
 from llama_index.core.node_parser import SentenceSplitter
-from llama_index.core.schema import TextNode
+from llama_index.core.schema import NodeRelationship, RelatedNodeInfo, TextNode
 
 from backend.rag.documents import Page
 
@@ -39,6 +39,11 @@ def split_pages(
                     # Only the text itself is embedded.
                     excluded_embed_metadata_keys=list(metadata),
                     excluded_llm_metadata_keys=list(metadata),
+                    # The vector store files a chunk under this id; without it the id is lost
+                    # and a document's chunks cannot be removed.
+                    relationships={
+                        NodeRelationship.SOURCE: RelatedNodeInfo(node_id=str(document_id))
+                    },
                 )
             )
     return nodes
