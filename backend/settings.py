@@ -40,6 +40,13 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 20.0
     llm_max_retries: int = 1
     llm_max_tokens: int = 900
+    # The smaller model that only routes messages.
+    groq_router_model: str = "openai/gpt-oss-20b"
+
+    # Agent
+    agent_step_limit: int = 5
+    agent_timeout_seconds: float = 45.0
+    history_messages: int = 6
 
     # Limits
     max_upload_mb: int = 10

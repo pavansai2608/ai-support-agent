@@ -6,14 +6,15 @@ A customer support agent for Indian small businesses. A business uploads its doc
 and the agent answers customers in Telugu, Hindi or English, takes actions such as bookings, and
 hands over to a person when it is unsure.
 
-**Status:** phase 1 of 8. A business can add PDFs and web pages and get cited answers through the
-API. The agents, the channels, guardrail tests, evaluation and the dashboard are not built yet.
+**Status:** phase 2 of 8. A business can add PDFs and web pages, and customers get cited answers in
+Telugu, Hindi or English through the API, or a ticket when a person is needed. Booking, the
+channels, guardrail tests, evaluation and the dashboard are not built yet.
 See [PLAN.md](PLAN.md).
 
 ## Architecture
 
-The planned design. Today only FastAPI, Postgres, Qdrant and document question answering exist;
-the web page is a placeholder.
+The planned design. Today the API, supervisor, FAQ agent and handoff agent exist; the web page is a
+placeholder.
 
 ```mermaid
 flowchart LR
@@ -61,8 +62,10 @@ curl -F "file=@evals/documents/synthetic_clinic.pdf;type=application/pdf" -H "Au
 Ask a question:
 
 ```bash
-curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"question": "పిల్లల డాక్టర్ ఫీజు ఎంత?"}' http://localhost:8010/v1/ask
+curl -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" -d '{"message": "పిల్లల డాక్టర్ ఫీజు ఎంత?"}' http://localhost:8010/v1/chat
 ```
+
+Send the returned `conversation_id` back with the next message to continue the conversation.
 
 A web page is added with `POST /v1/documents/url` and `{"url": "https://..."}`. Interactive API
 documentation is at <http://localhost:8010/docs>.

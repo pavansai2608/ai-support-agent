@@ -1,6 +1,10 @@
 # Known limitations
 
-- No agents, widget, WhatsApp, voice or dashboard yet.
+- No booking, widget, WhatsApp, voice or dashboard yet. Booking requests become tickets.
+- The fixed Telugu and Hindi replies have not been checked by a native speaker.
+- Romanised Telugu or Hindi may be taken for the wrong language, especially in very short messages.
+- Tickets can be created but not yet viewed or closed outside the database.
+- Two messages sent at once in one conversation could open two tickets.
 - No guardrail red-team tests or eval gate yet, so answer quality is not measured. A handful of
   end-to-end questions pass; that is not an accuracy number.
 - Personal data is not masked yet. Questions are sent to Groq or Gemini as typed.

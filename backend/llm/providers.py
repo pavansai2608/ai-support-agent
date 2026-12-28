@@ -16,12 +16,12 @@ class Provider:
     chat: BaseChatModel
 
 
-def _groq(settings: Settings) -> Provider | None:
+def _groq(settings: Settings, model: str) -> Provider | None:
     key = settings.groq_api_key.get_secret_value()
     if not key:
         return None
     chat = ChatGroq(
-        model=settings.groq_model,
+        model=model,
         api_key=key,
         temperature=0,
         max_tokens=settings.llm_max_tokens,
@@ -30,7 +30,7 @@ def _groq(settings: Settings) -> Provider | None:
         reasoning_effort="low",
         model_kwargs={"response_format": {"type": "json_object"}},
     )
-    return Provider("groq", settings.groq_model, chat)
+    return Provider("groq", model, chat)
 
 
 def _gemini(settings: Settings) -> Provider | None:
@@ -50,7 +50,11 @@ def _gemini(settings: Settings) -> Provider | None:
     return Provider("gemini", settings.gemini_model, chat)
 
 
-def build_providers(settings: Settings) -> list[Provider]:
-    builders = {"groq": _groq, "gemini": _gemini}
-    built = [builders[name](settings) for name in settings.llm_providers.split(",")]
+def build_providers(settings: Settings, groq_model: str | None = None) -> list[Provider]:
+    built = []
+    for name in settings.llm_providers.split(","):
+        if name == "groq":
+            built.append(_groq(settings, groq_model or settings.groq_model))
+        else:
+            built.append(_gemini(settings))
     return [provider for provider in built if provider is not None]

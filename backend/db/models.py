@@ -79,3 +79,45 @@ class LLMCache(Base):
     tenant_id: Mapped[uuid.UUID] = tenant_column()
     response: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Conversation(Base):
+    __tablename__ = "conversations"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
+    tenant_id: Mapped[uuid.UUID] = tenant_column()
+    channel: Mapped[str] = mapped_column(String(20))  # "api", "widget", "whatsapp", "voice"
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+def conversation_column() -> Mapped[uuid.UUID]:
+    return mapped_column(ForeignKey("conversations.id", ondelete="CASCADE"), index=True)
+
+
+class Message(Base):
+    __tablename__ = "messages"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
+    tenant_id: Mapped[uuid.UUID] = tenant_column()
+    conversation_id: Mapped[uuid.UUID] = conversation_column()
+    role: Mapped[str] = mapped_column(String(10))  # "user" or "assistant"
+    content: Mapped[str] = mapped_column(Text)
+    route: Mapped[str | None] = mapped_column(String(20))
+    language: Mapped[str | None] = mapped_column(String(10))  # e.g. "te-latin"
+    answered: Mapped[bool | None]
+    latency_ms: Mapped[int | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.clock_timestamp())
+
+
+class Ticket(Base):
+    """A request passed to a person."""
+
+    __tablename__ = "tickets"
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=new_id)
+    tenant_id: Mapped[uuid.UUID] = tenant_column()
+    conversation_id: Mapped[uuid.UUID] = conversation_column()
+    reason: Mapped[str] = mapped_column(String(40))
+    summary: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(10), default="open")
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
