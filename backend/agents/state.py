@@ -11,7 +11,8 @@ class ChatState(TypedDict, total=False):
     tenant_id: uuid.UUID
     business: str
     conversation_id: uuid.UUID
-    message: str
+    message: str  # personal data already replaced by placeholders
+    contact: str  # the real phone numbers or emails found in the message, for the ticket
     history: list[tuple[str, str]]  # (role, content), oldest first
 
     route: str
