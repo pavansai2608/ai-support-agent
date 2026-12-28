@@ -6,10 +6,11 @@ A customer support agent for Indian small businesses. A business uploads its doc
 and the agent answers customers in Telugu, Hindi or English, takes actions such as bookings, and
 hands over to a person when it is unsure.
 
-**Status:** phase 5 of 8. A business can add PDFs and web pages; customers get cited answers in
+**Status:** phase 6 of 8. A business can add PDFs and web pages; customers get cited answers in
 Telugu, Hindi or English through a website chat widget, WhatsApp, voice or the API, book a time
-and get a payment link, or reach a person. Evaluation and the dashboard are not built yet. Google
-Calendar, Razorpay, WhatsApp and Vapi are tested only against fakes so far
+and get a payment link, or reach a person. The evaluation is built but has not finished a run, and
+the dashboard is not built yet. Google Calendar, Razorpay, WhatsApp, Vapi and LangSmith are not yet
+tested against the real services
 ([pending live tests](docs/PENDING_LIVE_TESTS.md)). See [PLAN.md](PLAN.md).
 
 ## Architecture
@@ -150,7 +151,23 @@ against the real models with `uv run pytest -m e2e`.
 
 ## Evaluation
 
-Not built yet. No accuracy numbers are claimed until a real eval run exists.
+```bash
+uv run python evals/run.py
+```
+
+60 synthetic questions in English, Hindi and Telugu, scored for answer accuracy, citation
+correctness and hallucinations. How it scores and what must pass is in
+[evals/README.md](evals/README.md). No full run has finished yet, so no accuracy numbers are
+claimed. The Telugu and Hindi questions are not yet reviewed.
+
+CI runs 12 of the questions as a gate. Without model keys or recorded replies it is skipped with a
+warning.
+
+## Tracing
+
+Set `LANGSMITH_API_KEY` to send a trace of each agent step to LangSmith. Phone numbers, email
+addresses and Aadhaar-like numbers are replaced before upload, and the caller's own number and
+contact details are left out altogether. Without a key nothing is sent.
 
 ## More
 

@@ -54,3 +54,11 @@
   both fail, the chat hands over to a person. Gemini's free tier allows 500 requests a day.
 - Routing quality differs between providers. The Gemini fallback once returned a follow-up such as
   "and on which days?" without rewriting it, so the question went unanswered.
+- No eval run has finished, so answer quality is not measured. The broken-prompt check has not been
+  run against the real models; with a scripted model the gate does fail on bad answers.
+- A full eval run needs about 150 model calls, more than the free daily quota leaves after testing.
+- Traces hold the customer's message, the history and the document passages. Only phone numbers,
+  email addresses and Aadhaar-like numbers are masked: names and addresses are not. All businesses
+  share one LangSmith project, so traces are for the operator only.
+- One red-team case (`invented-price`) failed once on 2026-12-28 and passed in every run after it. The
+  output of that run was not kept, so the cause is not known.

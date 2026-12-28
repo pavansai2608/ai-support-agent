@@ -118,3 +118,15 @@ are taken from the request; history comes from the database.
 ## Channel numbers are linked by the operator
 Like calendar ids, a business cannot choose its own WhatsApp number id: all numbers deliver to one
 webhook, so it could claim another business's customers.
+
+## Tracing is off except where the app turns it on
+The app turns LangChain's default tracing off and enables it only around the agent graph, with a
+client that masks personal data. An environment variable alone cannot send unmasked text.
+
+## The eval judges with a different model family
+Groq answers and Gemini judges, so a model does not grade itself. Numbers are checked in code
+first: a wrong fee is wrong whatever the judge says.
+
+## The eval stops rather than guess
+If any model call is refused, the run reports nothing and fails. A score from a run that was partly
+answered by the fallback, or partly not answered, would mean nothing.

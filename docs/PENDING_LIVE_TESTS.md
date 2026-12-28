@@ -35,6 +35,16 @@ a fake and has not been verified against the real service.
       `VAPI_WEBHOOK_SECRET`. This needs a public address.
 - [ ] Choose a speech recogniser and a voice, then make a call in English, Hindi and Telugu.
 
+## LangSmith
+- [ ] Set `LANGSMITH_API_KEY`, then `uv run pytest -m e2e -k langsmith -rs`.
+- [ ] Send a chat message holding a phone number, and check in the project that each step is shown
+      and the number reads `[PHONE_1]`.
+
+## Evaluation
+- [ ] Review the Telugu and Hindi questions in `evals/make_question_set.py`.
+- [ ] `uv run python evals/run.py`, then commit `evals/results.md` and `evals/recorded_replies.json`.
+- [ ] `uv run python evals/run.py --subset ci --break-prompt` must end in FAIL.
+
 ## Real-model checks waiting for daily quota
 Groq (100 requests a day for each model) and Gemini (500 a day) were used up on 2026-12-28. The
 last full run that day: 29 passed, 17 failed because no model would answer, 3 skipped for missing
