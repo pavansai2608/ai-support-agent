@@ -35,7 +35,8 @@
 - Behind a proxy that does not pass on the visitor's address, all widget visitors count as one.
 - One Razorpay account serves every business.
 - A real WhatsApp message from a phone has not reached the app (the Meta app is unpublished; only
-  Meta's dashboard sample has), and Razorpay's payment webhook has not been received yet; see
+  Meta's dashboard sample has), and a test payment
+  did not produce a webhook call from Razorpay; see
   PENDING_LIVE_TESTS.md.
 - Google Calendar has been tried with one test calendar. Cancelling or moving an event there does
   not change the booking here.

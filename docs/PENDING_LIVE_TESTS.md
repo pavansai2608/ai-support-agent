@@ -12,9 +12,13 @@ Done on 2026-12-28 with a test calendar:
 - [x] Set `RAZORPAY_KEY_ID` (`rzp_test_...`), `RAZORPAY_KEY_SECRET`, and `FAKE_PAYMENTS=false`.
 - [x] `uv run pytest -m e2e backend/tests/e2e/test_live_integrations.py -k razorpay -rs` passed
       on 2026-12-29: a test payment link was created.
-- [ ] Add a webhook for `payment_link.paid` to `https://<public address>/v1/webhooks/razorpay` and
+- [x] Add a webhook for `payment_link.paid` to `https://<public address>/v1/webhooks/razorpay` and
       set the same secret in `RAZORPAY_WEBHOOK_SECRET`. This needs a public address.
-- [ ] Pay a test link and check the booking changes to `paid`.
+- [ ] Pay a test link and check that Razorpay's notice changes the booking to `paid`. On
+      2026-12-29 a test link was paid and Razorpay showed it as paid, but no notice from
+      Razorpay reached the app. A stand-in notice built from the link's real state and signed with
+      the webhook secret did mark the booking `paid`, a repeat changed nothing, and a wrong
+      signature was refused.
 
 A booking made by chat returned a real test payment link on 2026-12-29.
 
@@ -29,6 +33,8 @@ A booking made by chat returned a real test payment link on 2026-12-29.
       A real message from a phone was not forwarded to the app: Meta's page says an unpublished
       app receives only dashboard test webhooks.
 - [x] Link the number: `python -m backend.tenants.set_whatsapp --slug <slug> --phone-number-id <id>`
+- [ ] Receive a reply on a phone. On 2026-12-29 a signed stand-in for Meta's notice was
+      answered and Meta accepted the reply; its arrival has not been confirmed.
 - [ ] Send a question from a phone in each language and check the replies.
 
 ## Vapi (voice)
