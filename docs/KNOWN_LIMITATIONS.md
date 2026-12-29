@@ -34,8 +34,9 @@
   request rate is limited, per address and per business, and addresses are easy to change.
 - Behind a proxy that does not pass on the visitor's address, all widget visitors count as one.
 - One Razorpay account serves every business.
-- WhatsApp incoming messages and Razorpay's payment webhook have not been received from the real
-  services yet; see PENDING_LIVE_TESTS.md.
+- A real WhatsApp message from a phone has not reached the app (the Meta app is unpublished; only
+  Meta's dashboard sample has), and Razorpay's payment webhook has not been received yet; see
+  PENDING_LIVE_TESTS.md.
 - Google Calendar has been tried with one test calendar. Cancelling or moving an event there does
   not change the booking here.
 - Voice has been tried on one English call only (2026-12-29). Asked "Can I talk in Hindi or

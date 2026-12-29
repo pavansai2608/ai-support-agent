@@ -23,8 +23,11 @@ A booking made by chat returned a real test payment link on 2026-12-29.
       `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEST_RECIPIENT` and `FAKE_WHATSAPP=false`.
 - [x] `uv run pytest -m e2e backend/tests/e2e/test_live_integrations.py -k whatsapp -rs` passed
       on 2026-12-29: Meta accepted the message.
-- [ ] Add the webhook `https://<public address>/v1/webhooks/whatsapp` with the value of
+- [x] Add the webhook `https://<public address>/v1/webhooks/whatsapp` with the value of
       `WHATSAPP_VERIFY_TOKEN` and subscribe to `messages`. This needs a public address.
+- [x] On 2026-12-29 Meta's dashboard sample message was delivered and passed the signature check.
+      A real message from a phone was not forwarded to the app: Meta's page says an unpublished
+      app receives only dashboard test webhooks.
 - [x] Link the number: `python -m backend.tenants.set_whatsapp --slug <slug> --phone-number-id <id>`
 - [ ] Send a question from a phone in each language and check the replies.
 
