@@ -9,6 +9,7 @@ from alembic import command
 from alembic.config import Config
 from alembic.script import ScriptDirectory
 from fastapi.testclient import TestClient
+from pydantic import SecretStr
 from sqlalchemy import delete
 
 from backend.api.main import create_app
@@ -108,8 +109,13 @@ def embedder():
 
 @pytest.fixture
 def harness(embedder):
+    # A tracing key in .env must not make tests upload anything.
     settings = get_settings().model_copy(
-        update={"qdrant_collection": "test_documents", "rate_limit_per_minute": 1000}
+        update={
+            "qdrant_collection": "test_documents",
+            "rate_limit_per_minute": 1000,
+            "langsmith_api_key": SecretStr(""),
+        }
     )
     with TestClient(create_app(settings)) as client:
         client.app.state.services.embedder = embedder
