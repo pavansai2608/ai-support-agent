@@ -34,7 +34,8 @@
   request rate is limited, per address and per business, and addresses are easy to change.
 - Behind a proxy that does not pass on the visitor's address, all widget visitors count as one.
 - One Razorpay account serves every business.
-- A real WhatsApp message from a phone has not reached the app (the Meta app is unpublished; only
+- No WhatsApp reply has been seen arriving on a phone: Meta accepted the replies and they did
+  not show up. A real WhatsApp message from a phone has not reached the app (the Meta app is unpublished; only
   Meta's dashboard sample has), and a test payment
   did not produce a webhook call from Razorpay; see
   PENDING_LIVE_TESTS.md.

@@ -34,7 +34,7 @@ A booking made by chat returned a real test payment link on 2026-12-29.
       app receives only dashboard test webhooks.
 - [x] Link the number: `python -m backend.tenants.set_whatsapp --slug <slug> --phone-number-id <id>`
 - [ ] Receive a reply on a phone. On 2026-12-29 a signed stand-in for Meta's notice was
-      answered and Meta accepted the reply; its arrival has not been confirmed.
+      answered and Meta accepted the reply, but it did not arrive. The reason is not known.
 - [ ] Send a question from a phone in each language and check the replies.
 
 ## Vapi (voice)
