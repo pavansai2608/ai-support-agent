@@ -9,8 +9,9 @@ Done on 2026-12-28 with a test calendar:
 - [x] A booking made by chat showed as busy on the calendar (booked with the Groq backup model).
 
 ## Razorpay (test mode)
-- [ ] Set `RAZORPAY_KEY_ID` (`rzp_test_...`), `RAZORPAY_KEY_SECRET`, and `FAKE_PAYMENTS=false`.
-- [ ] `uv run pytest -m e2e backend/tests/e2e/test_live_integrations.py -k razorpay -rs`
+- [x] Set `RAZORPAY_KEY_ID` (`rzp_test_...`), `RAZORPAY_KEY_SECRET`, and `FAKE_PAYMENTS=false`.
+- [x] `uv run pytest -m e2e backend/tests/e2e/test_live_integrations.py -k razorpay -rs` passed
+      on 2026-12-29: a test payment link was created.
 - [ ] Add a webhook for `payment_link.paid` to `https://<public address>/v1/webhooks/razorpay` and
       set the same secret in `RAZORPAY_WEBHOOK_SECRET`. This needs a public address.
 - [ ] Pay a test link and check the booking changes to `paid`.
