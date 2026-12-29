@@ -14,6 +14,9 @@
 - Instructions hidden in an uploaded document are removed only when their wording is recognised.
   Otherwise the prompt asks the model to ignore them, and it does not always: in one run it added a
   word that the document told it to add. The number and contact checks still apply to the reply.
+- An answer can miss the exact fact asked. On 2026-12-29 (CI run 52481927641, first attempt) a
+  Hindi question about the year Charminar was completed was answered with the year work started
+  (1589) and "two years", in Devanagari digits, without saying 1591. A second attempt passed.
 - A citation shows which chunk the model named. It does not prove the chunk supports the answer.
 - Removing a document does not erase what was already said from it, or remove cached model
   replies; a changed set of documents makes a new cache key, so old answers are not reused.
