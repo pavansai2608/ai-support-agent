@@ -32,9 +32,10 @@ Done on 2026-12-28 with a test calendar:
 - [ ] Choose a speech recogniser and a voice, then make a call in English, Hindi and Telugu.
 
 ## LangSmith
-- [ ] Set `LANGSMITH_API_KEY`, then `uv run pytest -m e2e -k langsmith -rs`.
-- [ ] Send a chat message holding a phone number, and check in the project that each step is shown
-      and the number reads `[PHONE_1]`.
+Done on 2026-12-29. CI still skips the test, because the repository has no LangSmith secret.
+- [x] `uv run pytest -m e2e backend/tests/e2e/test_live_integrations.py -k langsmith -rs` passed.
+- [x] A chat through the running app holding a made-up phone number was traced step by step, and
+      the number read `[PHONE_1]`.
 
 ## Evaluation
 - [ ] Review the Telugu and Hindi questions in `evals/make_question_set.py`.

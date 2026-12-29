@@ -14,8 +14,9 @@ reply times on a dashboard.
 Not finished:
 
 - The evaluation has finished only on the backup model (see Evaluation below).
-- Razorpay, WhatsApp, Vapi and LangSmith have not been tried against the real services, and
-  nothing has been deployed. Google Calendar has: a slot booked by chat showed as busy there.
+- Razorpay, WhatsApp and Vapi have not been tried against the real services, and nothing has
+  been deployed. Google Calendar and LangSmith have: a slot booked by chat showed as busy on the
+  calendar, and a chat showed up as a trace with its phone number masked.
 
 [Pending live tests](docs/PENDING_LIVE_TESTS.md) lists what is left. See [PLAN.md](PLAN.md).
 
