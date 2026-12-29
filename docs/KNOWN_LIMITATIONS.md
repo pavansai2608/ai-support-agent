@@ -34,10 +34,12 @@
   request rate is limited, per address and per business, and addresses are easy to change.
 - Behind a proxy that does not pass on the visitor's address, all widget visitors count as one.
 - One Razorpay account serves every business.
-- Razorpay, WhatsApp and Vapi have not been called for real yet; see PENDING_LIVE_TESTS.md.
+- WhatsApp incoming messages and Razorpay's payment webhook have not been received from the real
+  services yet; see PENDING_LIVE_TESTS.md.
 - Google Calendar has been tried with one test calendar. Cancelling or moving an event there does
   not change the booking here.
-- Voice has not been tried on a call. Vapi's documentation lists Azure speech recognition for
+- Voice has been tried on one English call only (2026-12-29). Asked "Can I talk in Hindi or
+  Telugu?", the agent said it did not have that information and opened a ticket. Vapi's documentation lists Azure speech recognition for
   `te-IN` and `hi-IN`; its Google recogniser lists Hindi but not Telugu. Its voice pages do not
   say which voices speak Telugu or Hindi, so this is unchecked.
 - On a call, a long answer is cut to three sentences, and dates are read as written

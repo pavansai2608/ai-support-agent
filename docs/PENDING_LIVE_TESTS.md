@@ -29,10 +29,11 @@ A booking made by chat returned a real test payment link on 2026-12-29.
 - [ ] Send a question from a phone in each language and check the replies.
 
 ## Vapi (voice)
-- [ ] In a Vapi assistant choose the custom LLM provider, set the URL to
+- [x] In a Vapi assistant choose the custom LLM provider, set the URL to
       `https://<public address>/v1/voice/<business slug>` and the API key to the value of
       `VAPI_WEBHOOK_SECRET`. This needs a public address.
-- [ ] Choose a speech recogniser and a voice, then make a call in English, Hindi and Telugu.
+- [x] A call in English on 2026-12-29 answered the opening hours from the clinic's document.
+- [ ] Choose a speech recogniser and a voice for Hindi and Telugu, then make a call in each.
 
 ## LangSmith
 Done on 2026-12-29. CI still skips the test, because the repository has no LangSmith secret.
