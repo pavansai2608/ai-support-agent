@@ -55,7 +55,8 @@ async def test_live_razorpay_payment_link():
     if not (settings.razorpay_key_id and secret):
         pytest.skip("PENDING live test: set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET (test mode)")
     razorpay = Razorpay(settings.razorpay_key_id, secret, 15)
-    link = await razorpay.create_link(100, uuid.uuid4().hex, "Test booking", "9999999999")
+    # Razorpay refuses numbers with repeated digits, so this made-up one has none.
+    link = await razorpay.create_link(100, uuid.uuid4().hex, "Test booking", "9812345670")
     assert link.id.startswith("plink_") and link.url.startswith("https://")
 
 
