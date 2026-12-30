@@ -20,7 +20,8 @@ Done on 2026-12-28 with a test calendar:
       the webhook secret did mark the booking `paid`, a repeat changed nothing, and a wrong
       signature was refused.
       Tried again on 2026-12-30 with the webhook enabled and its address reachable: the link was
-      paid, and 13 minutes later no notice had arrived.
+      paid, and 13 minutes later no notice had arrived. Razorpay says it blocks many tunnel
+      services, so try this again on a real domain after deployment.
 - [x] Without the webhook: on 2026-12-30 the app asked Razorpay about that paid link and changed
       the booking to `paid` by itself (`PAYMENT_CHECK_SECONDS`).
 
