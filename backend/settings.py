@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -67,6 +67,10 @@ class Settings(BaseSettings):
     razorpay_webhook_secret: SecretStr = SecretStr("")
     # Local testing only: invent payment links that do not work.
     fake_payments: bool = False
+    # How often to ask Razorpay about unpaid links, and how long after booking to go on asking.
+    # Razorpay's webhook is faster but may not arrive. 0 seconds turns the check off.
+    payment_check_seconds: int = Field(default=60, ge=0)
+    payment_check_hours: int = Field(default=72, ge=1)
     integration_timeout_seconds: float = 10.0
     # Off by default, because Meta restricts accounts of unverified businesses. A token alone does
     # not turn it on.

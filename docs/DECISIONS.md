@@ -92,9 +92,21 @@ A Postgres exclusion constraint (`btree_gist`) refuses two live bookings of one 
 times overlap, so two customers saying yes at once cannot both get the slot.
 
 ## Integrations call the REST APIs directly
-Razorpay needs two calls and Google Calendar two, so no SDK was added; `google-auth` (already
+Razorpay needs three calls and Google Calendar two, so no SDK was added; `google-auth` (already
 installed as a dependency of the Gemini client) signs the Calendar requests. Only Razorpay test
 keys are accepted.
+
+## Payments are also checked by asking Razorpay
+Two test payments were marked paid at Razorpay and neither produced a webhook call here. The app
+therefore looks up recent unpaid links itself, by default every minute for 72 hours. The webhook
+stays, because it is faster when it works. Both go through one function, so the amount and currency
+are checked the same way and hearing of a payment twice does nothing. Links older than that are
+not looked up, which keeps the number of calls small. `PAYMENT_CHECK_SECONDS=0` turns it off.
+
+## "Can I talk in Telugu?" has a fixed answer
+The question is about the assistant, not the business, so no document answers it and it used to
+open a ticket. A pattern that must match the whole message answers it without a model call. A
+question that only mentions a language, such as "does the doctor speak Telugu?", does not match.
 
 ## Calendar ids are set by the operator
 The service account can see every calendar shared with it. If a business could type its own

@@ -109,12 +109,13 @@ def embedder():
 
 @pytest.fixture
 def harness(embedder):
-    # A tracing key in .env must not make tests upload anything.
+    # Keys in .env must not make tests upload traces or ask Razorpay about real links.
     settings = get_settings().model_copy(
         update={
             "qdrant_collection": "test_documents",
             "rate_limit_per_minute": 1000,
             "langsmith_api_key": SecretStr(""),
+            "payment_check_seconds": 0,
         }
     )
     with TestClient(create_app(settings)) as client:

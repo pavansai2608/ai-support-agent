@@ -42,13 +42,17 @@
   written to the log. A Twilio trial does not get around this: on 2026-12-29 its webhook delivered
   two messages to a test server, but the server's own text (TwiML) never reached the phone, and
   Twilio's trial documentation allows only its ready-made templates. Twilio is not used here.
-- A test payment on Razorpay did not produce a webhook call; see PENDING_LIVE_TESTS.md.
+- Razorpay's webhook has never arrived (see PENDING_LIVE_TESTS.md), and why is not known. The app
+  asks Razorpay instead, so a booking can show as unpaid for about a minute after payment. A link
+  paid more than 72 hours after the booking is noticed only if the webhook works.
 - Google Calendar has been tried with one test calendar. Cancelling or moving an event there does
   not change the booking here.
-- Voice has been tried on one English call only (2026-12-29). Asked "Can I talk in Hindi or
-  Telugu?", the agent said it did not have that information and opened a ticket. Vapi's documentation lists Azure speech recognition for
-  `te-IN` and `hi-IN`; its Google recogniser lists Hindi but not Telugu. Its voice pages do not
-  say which voices speak Telugu or Hindi, so this is unchecked.
+- Voice has been tried on one English call only (2026-12-29). Given Telugu and Hindi text the way
+  Vapi sends it, the app answers in the same language (2026-12-30), but no call in either language
+  has been made. Vapi's documentation lists both for Soniox and Deepgram Nova 3 (understanding) and
+  for Cartesia Sonic 3 and ElevenLabs v3 (speaking); its Google recogniser lists Hindi only. Until
+  such a recogniser and voice are chosen in Vapi, the reply that callers can use Hindi or Telugu is
+  not true on a call.
 - On a call, a long answer is cut to three sentences, and dates are read as written
   (29-12-2026). No payment link is sent: a ticket asks staff to send payment details.
 - The invented demo clinic's document still says it takes bookings on WhatsApp, so the assistant
