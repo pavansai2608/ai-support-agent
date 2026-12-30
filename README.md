@@ -6,7 +6,7 @@ A customer support agent for Indian small businesses. A business uploads its doc
 and the agent answers customers in Telugu, Hindi or English, takes actions such as bookings, and
 hands over to a person when it is unsure.
 
-**Status:** all eight phases are built. A business can add PDFs and web pages; customers get cited
+**Status:** every phase in the plan is built. A business can add PDFs and web pages; customers get cited
 answers in Telugu, Hindi or English through a website chat widget, voice or the API,
 book a time and get a payment link, or reach a person. Staff see conversations, tickets, cost and
 reply times on a dashboard.

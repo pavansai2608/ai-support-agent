@@ -8,7 +8,7 @@ not been run on a server.** The production compose settings were checked on a la
 ```mermaid
 flowchart LR
   U[Customers and staff] -->|HTTPS 443| C
-  WA[WhatsApp, Vapi, Razorpay] -->|HTTPS 443| C
+  WA[Vapi, Razorpay, WhatsApp if switched on] -->|HTTPS 443| C
   subgraph EC2[One EC2 server, ap-south-1]
     C[Caddy] -->|127.0.0.1:3000| F[frontend]
     C -->|127.0.0.1:8010| B[backend]
@@ -77,6 +77,16 @@ api.example.com {
 
 Caddy gets and renews the certificates itself. Ports 80 and 443 must be reachable and both names
 must point at the server.
+
+## Webhooks
+
+Once HTTPS works, point the outside services at the new address:
+
+- Razorpay: `https://api.example.com/v1/webhooks/razorpay`. Its webhook never arrived through a
+  temporary tunnel, so pay a test link and check that it does here. Until then the app asks
+  Razorpay about unpaid links by itself (`PAYMENT_CHECK_SECONDS`).
+- Vapi: `https://api.example.com/v1/voice/<business slug>`.
+- WhatsApp is off (`WHATSAPP_ENABLED=false`) and needs nothing.
 
 ## Backups
 
