@@ -1,8 +1,9 @@
 """FastAPI application factory."""
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from functools import partial
 
 from fastapi import FastAPI, Request, Response
@@ -26,6 +27,7 @@ from backend.db.models import Document
 from backend.db.session import SessionFactory, build_session_factory
 from backend.guardrails.logs import setup_logging
 from backend.integrations.calendar import GoogleCalendar
+from backend.integrations.payment_check import keep_checking
 from backend.integrations.payments import FakePayments, Razorpay
 from backend.integrations.whatsapp import FakeWhatsApp, WhatsAppCloud
 from backend.llm.client import LLMClient
@@ -126,9 +128,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "postgres": partial(ping_database, engine),
             "qdrant": partial(ping_qdrant, qdrant),
         }
+        checking = None
+        if settings.payment_check_seconds and isinstance(app.state.services.payments, Razorpay):
+            checking = asyncio.create_task(keep_checking(app.state.services))
         try:
             yield
         finally:
+            if checking:
+                checking.cancel()
+                with suppress(asyncio.CancelledError):
+                    await checking
             await qdrant.close()
             await engine.dispose()
 

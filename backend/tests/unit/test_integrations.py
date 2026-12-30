@@ -51,6 +51,29 @@ async def test_refused_payment_link_is_an_error():
         await razorpay.create_link(50000, "ref1", "Dentist", "")
 
 
+@pytest.mark.anyio
+async def test_a_link_is_looked_up_by_its_id():
+    seen = []
+    razorpay = Razorpay("rzp_test_key", "secret", 5, answering(200, {"id": "plink_1"}, seen))
+    assert await razorpay.fetch_link("plink_1") == {"id": "plink_1"}
+    assert (seen[0].method, seen[0].url.path) == ("GET", "/v1/payment_links/plink_1")
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("status", [400, 404])
+async def test_a_link_razorpay_does_not_know_is_none(status):
+    razorpay = Razorpay("rzp_test_key", "secret", 5, answering(status, {"error": {}}, []))
+    assert await razorpay.fetch_link("plink_1") is None
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("status", [401, 429, 500])
+async def test_a_failed_lookup_is_an_error_not_an_unknown_link(status):
+    razorpay = Razorpay("rzp_test_key", "secret", 5, answering(status, {"error": {}}, []))
+    with pytest.raises(PaymentError):
+        await razorpay.fetch_link("plink_1")
+
+
 def test_unusable_phone_numbers_are_left_out():
     assert customer_fields("12") == {}
 

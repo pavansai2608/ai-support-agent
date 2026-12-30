@@ -19,9 +19,9 @@ Not finished:
   app and was answered, but Meta refused to deliver the reply (error 131005) and marks the account
   as restricted until the business is verified. Verification needs documents of a registered
   business, and this project does not have one. The code stays, behind `WHATSAPP_ENABLED`.
-- Razorpay and Vapi work only in part against the real services, and nothing has been deployed. A
-  test payment link was paid, but Razorpay's webhook never arrived. One voice call, in English,
-  worked.
+- Razorpay's webhook did not arrive after two test payments (2026-12-29 and 2026-12-30), so the app
+  also asks Razorpay about unpaid links once a minute.
+- Voice has worked on one real call, in English only. Nothing has been deployed.
 - Google Calendar and LangSmith work: a slot booked by chat showed as busy on the calendar, and
   a chat showed up as a trace with its phone number masked.
 
@@ -90,6 +90,9 @@ curl -X PUT -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" 
 
 A customer can then write "Book a dentist tomorrow at 5 pm". To try payments without Razorpay
 keys, set `FAKE_PAYMENTS=true` in `.env`; the links it makes do not work.
+
+A booking becomes paid when Razorpay's webhook says so, or when the app finds out by asking
+Razorpay. It asks every `PAYMENT_CHECK_SECONDS`, for `PAYMENT_CHECK_HOURS` after the booking.
 
 To put bookings on a Google Calendar:
 

@@ -36,7 +36,13 @@ ROUTED = ["faq", "booking", "handoff", "greeting", "off_topic", "unsafe"]
 
 
 def after_input_check(state: ChatState) -> str:
-    steps = {"continue": "route", "blocked": "unsafe", "contact": END, "booking": "booking"}
+    steps = {
+        "continue": "route",
+        "blocked": "unsafe",
+        "contact": END,
+        "language": END,
+        "booking": "booking",
+    }
     return steps[state["route"]]
 
 

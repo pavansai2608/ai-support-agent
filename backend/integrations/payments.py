@@ -1,6 +1,7 @@
 """Razorpay payment links (test mode only) over the REST API, and webhook signatures.
 
 https://razorpay.com/docs/api/payments/payment-links/create-standard/
+https://razorpay.com/docs/api/payments/payment-links/fetch-id-standard/
 https://razorpay.com/docs/webhooks/validate-test/
 """
 
@@ -12,6 +13,7 @@ from dataclasses import dataclass
 import httpx
 
 API = "https://api.razorpay.com/v1/payment_links"
+FAKE_LINK = "plink_fake_"
 
 
 class PaymentError(Exception):
@@ -70,6 +72,18 @@ class Razorpay:
         except (httpx.HTTPError, ValueError, KeyError) as error:
             raise PaymentError(type(error).__name__) from error
 
+    async def fetch_link(self, link_id: str) -> dict | None:
+        """The link as Razorpay has it now. None when it does not know the link."""
+        try:
+            async with httpx.AsyncClient(timeout=self._timeout, transport=self._transport) as http:
+                response = await http.get(f"{API}/{link_id}", auth=self._auth)
+            if response.status_code in (400, 404):
+                return None
+            response.raise_for_status()
+            return response.json()
+        except (httpx.HTTPError, ValueError) as error:
+            raise PaymentError(type(error).__name__) from error
+
 
 class FakePayments:
     """For local testing without Razorpay keys. The links do not work."""
@@ -77,7 +91,7 @@ class FakePayments:
     async def create_link(
         self, amount_paise: int, reference_id: str, description: str, contact: str
     ) -> PaymentLink:
-        link_id = f"plink_fake_{reference_id}"[:40]
+        link_id = f"{FAKE_LINK}{reference_id}"[:40]
         return PaymentLink(link_id, f"https://payments.invalid/{link_id}")
 
 
