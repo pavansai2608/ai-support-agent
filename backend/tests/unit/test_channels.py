@@ -58,5 +58,14 @@ def test_a_reply_is_sent_to_the_cloud_api():
 
 def test_a_refused_reply_raises():
     client = WhatsAppCloud("t", 5, httpx.MockTransport(lambda request: httpx.Response(401)))
-    with pytest.raises(WhatsAppError):
+    with pytest.raises(WhatsAppError, match="HTTP 401, Meta error None"):
+        asyncio.run(client.send_text("1234", {"to": "+919876543210"}, "hello"))
+
+
+def test_a_refused_reply_says_which_meta_error_it_was():
+    refusal = {"error": {"code": 131005, "message": "Access denied"}}
+    client = WhatsAppCloud(
+        "t", 5, httpx.MockTransport(lambda request: httpx.Response(403, json=refusal))
+    )
+    with pytest.raises(WhatsAppError, match="HTTP 403, Meta error 131005"):
         asyncio.run(client.send_text("1234", {"to": "+919876543210"}, "hello"))

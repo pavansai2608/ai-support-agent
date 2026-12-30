@@ -16,6 +16,13 @@ class WhatsAppError(Exception):
     pass
 
 
+def meta_error_code(response: httpx.Response) -> int | None:
+    try:
+        return int(response.json()["error"]["code"])
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
 def valid_signature(app_secret: str, body: bytes, header: str) -> bool:
     expected = "sha256=" + hmac.new(app_secret.encode(), body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected.encode(), header.encode())
@@ -41,6 +48,9 @@ class WhatsAppCloud:
                     headers={"Authorization": f"Bearer {self.access_token}"},
                 )
                 response.raise_for_status()
+        except httpx.HTTPStatusError as error:
+            status, code = error.response.status_code, meta_error_code(error.response)
+            raise WhatsAppError(f"HTTP {status}, Meta error {code}") from error
         except httpx.HTTPError as error:
             raise WhatsAppError(type(error).__name__) from error
 

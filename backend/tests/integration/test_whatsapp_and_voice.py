@@ -138,6 +138,23 @@ def test_a_forged_or_unknown_delivery_does_nothing(harness, outbox):
     assert not outbox.sent and not rows(harness, Message, business.id)
 
 
+def test_a_failed_delivery_report_is_logged_with_metas_reason(harness, outbox, caplog):
+    failed = {"status": "failed", "errors": [{"code": 131042, "title": "Payment issue"}]}
+    value = {"metadata": {"phone_number_id": "000000"}, "statuses": [{"status": "sent"}, failed]}
+    body = json.dumps(
+        {
+            "object": "whatsapp_business_account",
+            "entry": [{"id": "1", "changes": [{"field": "messages", "value": value}]}],
+        }
+    ).encode()
+    signature = "sha256=" + hmac.new(APP_SECRET.encode(), body, hashlib.sha256).hexdigest()
+    headers = {"X-Hub-Signature-256": signature, "Content-Type": "application/json"}
+    response = harness.client.post("/v1/webhooks/whatsapp", content=body, headers=headers)
+    assert response.status_code == 200
+    assert "did not deliver a reply: error 131042 Payment issue" in caplog.text
+    assert not outbox.sent
+
+
 def test_a_photo_gets_a_request_for_text_without_calling_a_model(harness, outbox):
     business = harness.business("Sunrise Family Clinic")
     number = number_for(harness, business)
