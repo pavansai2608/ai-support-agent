@@ -34,11 +34,13 @@
   request rate is limited, per address and per business, and addresses are easy to change.
 - Behind a proxy that does not pass on the visitor's address, all widget visitors count as one.
 - One Razorpay account serves every business.
-- No WhatsApp reply has been seen arriving on a phone: Meta accepted the replies and they did
-  not show up. A real WhatsApp message from a phone has not reached the app (the Meta app is unpublished; only
-  Meta's dashboard sample has), and a test payment
-  did not produce a webhook call from Razorpay; see
-  PENDING_LIVE_TESTS.md.
+- WhatsApp replies do not reach a phone. Incoming messages work, but Meta marks the account as
+  restricted until the business is verified, which needs a legal name, a website and business
+  documents, and refuses the reply (error 131005). Delivery failures that Meta reports are
+  written to the log. A Twilio trial does not get around this: on 2026-12-29 its webhook delivered
+  two messages to a test server, but the server's own text (TwiML) never reached the phone, and
+  Twilio's trial documentation allows only its ready-made templates. Twilio is not used here.
+- A test payment on Razorpay did not produce a webhook call; see PENDING_LIVE_TESTS.md.
 - Google Calendar has been tried with one test calendar. Cancelling or moving an event there does
   not change the booking here.
 - Voice has been tried on one English call only (2026-12-29). Asked "Can I talk in Hindi or
@@ -68,8 +70,8 @@
   (seen in the eval, question en-a14).
 - Routing quality differs between providers. The Gemini fallback once returned a follow-up such as
   "and on which days?" without rewriting it, so the question went unanswered.
-- Answer quality is measured for the backup model only, on synthetic questions that also helped
-  tune one prompt rule. The main model has not completed a full eval run.
+- Answer quality is measured on 60 synthetic questions that also helped tune one prompt rule, so
+  real customers' questions may do worse.
 - A full eval run needs about 160 model calls, more than the free daily quota leaves after testing.
 - Traces hold the customer's message, the history and the document passages. Only phone numbers,
   email addresses and Aadhaar-like numbers are masked: names and addresses are not. All businesses

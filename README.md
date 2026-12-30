@@ -13,10 +13,14 @@ reply times on a dashboard.
 
 Not finished:
 
-- The evaluation has finished only on the backup model (see Evaluation below).
-- Razorpay, WhatsApp and Vapi have not been tried against the real services, and nothing has
-  been deployed. Google Calendar and LangSmith have: a slot booked by chat showed as busy on the
-  calendar, and a chat showed up as a trace with its phone number masked.
+- The Telugu and Hindi evaluation questions and widget wording have not been checked by a native
+  speaker.
+- Razorpay, WhatsApp and Vapi work only in part against the real services, and nothing has been
+  deployed. A test payment link was paid, but Razorpay's webhook never arrived. A WhatsApp
+  message from a phone reaches the app, but Meta refuses the reply until the business is
+  verified. One voice call, in English, worked.
+- Google Calendar and LangSmith work: a slot booked by chat showed as busy on the calendar, and
+  a chat showed up as a trace with its phone number masked.
 
 [Pending live tests](docs/PENDING_LIVE_TESTS.md) lists what is left. See [PLAN.md](PLAN.md).
 
@@ -197,22 +201,27 @@ uv run python evals/run.py
 correctness and hallucinations. How it scores and what must pass is in
 [evals/README.md](evals/README.md); every finished run is in [evals/results.md](evals/results.md).
 
-Latest full run, 2026-12-28, `uv run python evals/run.py --subset full --backup`:
+Full runs of all 60 questions:
 
-| Measure | Result |
-| --- | --- |
-| Answer accuracy | 59/60 (98.3%) |
-| Citation correctness | 59/60 (98.3%) |
-| Hallucinations | 0/60 |
+| Measure | Main model, 2026-12-30 | Backup model, 2026-12-28 |
+| --- | --- | --- |
+| Answered by | `openai/gpt-oss-120b` | `gemini-3.1-flash-lite` |
+| Answer accuracy | 59/60 (98.3%) | 59/60 (98.3%) |
+| Citation correctness | 60/60 (100.0%) | 59/60 (98.3%) |
+| Hallucinations | 0/60 | 0/60 |
+| Command | `uv run python evals/run.py --subset full` | `uv run python evals/run.py --subset full --backup` |
 
 The Groq backup model (`qwen/qwen3.8-27b`) answered all 12 questions of the small set correctly,
 with 12 correct citations and no hallucinations, the same day.
 
 Read these numbers with their limits:
 
-- They are for the **backup** model (`gemini-3.1-flash-lite`), which also judged its own answers.
-  The main model, Groq's, has not completed a full run.
-- The first run of the day failed: 4 of 60 replies said a business did not offer something its
+- `gemini-3.1-flash-lite` judged both runs, so the backup model judged its own answers.
+- The main model's run was spread over several attempts because of Groq's daily limit. Each
+  attempt reused the replies already recorded; no question was asked again for a better answer.
+- The main model's one miss: asked for weekday hours, it said Monday to Friday where the document
+  says Monday to Saturday.
+- The first run on 2026-12-28 failed: 4 of 60 replies said a business did not offer something its
   documents never mention. A general rule was added to the prompt and the same questions passed,
   so this set helped tune what it measures.
 - The questions are synthetic, and the Telugu and Hindi ones are not yet reviewed.
