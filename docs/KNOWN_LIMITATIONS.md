@@ -14,6 +14,9 @@
 - Instructions hidden in an uploaded document are removed only when their wording is recognised.
   Otherwise the prompt asks the model to ignore them, and it does not always: in one run it added a
   word that the document told it to add. The number and contact checks still apply to the reply.
+- An answer can miss the exact fact asked. On 2026-12-29 (CI run 52481927641, first attempt) a
+  Hindi question about the year Charminar was completed was answered with the year work started
+  (1589) and "two years", in Devanagari digits, without saying 1591. A second attempt passed.
 - A citation shows which chunk the model named. It does not prove the chunk supports the answer.
 - Removing a document does not erase what was already said from it, or remove cached model
   replies; a changed set of documents makes a new cache key, so old answers are not reused.
@@ -31,10 +34,17 @@
   request rate is limited, per address and per business, and addresses are easy to change.
 - Behind a proxy that does not pass on the visitor's address, all widget visitors count as one.
 - One Razorpay account serves every business.
-- Razorpay, WhatsApp and Vapi have not been called for real yet; see PENDING_LIVE_TESTS.md.
+- WhatsApp replies do not reach a phone. Incoming messages work, but Meta marks the account as
+  restricted until the business is verified, which needs a legal name, a website and business
+  documents, and refuses the reply (error 131005). Delivery failures that Meta reports are
+  written to the log. A Twilio trial does not get around this: on 2026-12-29 its webhook delivered
+  two messages to a test server, but the server's own text (TwiML) never reached the phone, and
+  Twilio's trial documentation allows only its ready-made templates. Twilio is not used here.
+- A test payment on Razorpay did not produce a webhook call; see PENDING_LIVE_TESTS.md.
 - Google Calendar has been tried with one test calendar. Cancelling or moving an event there does
   not change the booking here.
-- Voice has not been tried on a call. Vapi's documentation lists Azure speech recognition for
+- Voice has been tried on one English call only (2026-12-29). Asked "Can I talk in Hindi or
+  Telugu?", the agent said it did not have that information and opened a ticket. Vapi's documentation lists Azure speech recognition for
   `te-IN` and `hi-IN`; its Google recogniser lists Hindi but not Telugu. Its voice pages do not
   say which voices speak Telugu or Hindi, so this is unchecked.
 - On a call, a long answer is cut to three sentences, and dates are read as written
@@ -60,8 +70,8 @@
   (seen in the eval, question en-a14).
 - Routing quality differs between providers. The Gemini fallback once returned a follow-up such as
   "and on which days?" without rewriting it, so the question went unanswered.
-- Answer quality is measured for the backup model only, on synthetic questions that also helped
-  tune one prompt rule. The main model has not completed a full eval run.
+- Answer quality is measured on 60 synthetic questions that also helped tune one prompt rule, so
+  real customers' questions may do worse.
 - A full eval run needs about 160 model calls, more than the free daily quota leaves after testing.
 - Traces hold the customer's message, the history and the document passages. Only phone numbers,
   email addresses and Aadhaar-like numbers are masked: names and addresses are not. All businesses

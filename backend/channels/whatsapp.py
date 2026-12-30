@@ -34,9 +34,22 @@ class Metadata(BaseModel):
     phone_number_id: str = Field(max_length=40)
 
 
+class DeliveryError(BaseModel):
+    code: int | None = None
+    title: str | None = None
+
+
+class DeliveryReport(BaseModel):
+    """What became of a reply. Every field is optional so a new shape is not rejected."""
+
+    status: str = ""
+    errors: list[DeliveryError] = []
+
+
 class Value(BaseModel):
     metadata: Metadata | None = None
     messages: list[IncomingMessage] = []  # delivery reports have none
+    statuses: list[DeliveryReport] = []
 
 
 class Change(BaseModel):

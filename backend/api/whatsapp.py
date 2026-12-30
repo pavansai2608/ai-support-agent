@@ -9,7 +9,12 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from backend.api.deps import ServicesDep, limit_by_address
-from backend.channels.whatsapp import IncomingMessage, Notification, answer
+from backend.channels.whatsapp import (
+    DeliveryReport,
+    IncomingMessage,
+    Notification,
+    answer,
+)
 from backend.db.models import ReceivedMessage, Tenant
 from backend.integrations.whatsapp import valid_signature
 
@@ -45,6 +50,15 @@ async def take_in(services, tenant: Tenant, message: IncomingMessage) -> bool:
     return True
 
 
+def log_failed_deliveries(reports: list[DeliveryReport]) -> None:
+    """Meta can accept a reply and drop it later; this is the only place it says why."""
+    for report in reports:
+        if report.status == "failed":
+            for error in report.errors:
+                title = (error.title or "")[:200]
+                logger.error("WhatsApp did not deliver a reply: error %s %s", error.code, title)
+
+
 @router.post("")
 async def receive(
     request: Request, services: ServicesDep, background: BackgroundTasks
@@ -66,6 +80,7 @@ async def receive(
     for entry in notification.entry:
         for change in entry.changes:
             value = change.value
+            log_failed_deliveries(value.statuses)
             if change.field != "messages" or not value.metadata or not value.messages:
                 continue
             async with services.sessions() as session:
