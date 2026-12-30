@@ -69,3 +69,35 @@ Questions are synthetic; the Telugu and Hindi ones are not yet reviewed.
 | Accuracy, te | 4/4 |
 | Citation correctness | 12/12 (100.0%) |
 | Hallucinations | 0/12 (0.0%) |
+
+## 2026-12-30 00:21 UTC, full set: PASS
+
+Command: `uv run python evals/run.py --subset full`
+Answers: openai/gpt-oss-120b (router openai/gpt-oss-20b), no fallback. Judge: gemini-3.1-flash-lite.
+Model calls: 2 new, 163 replayed.
+Questions are synthetic; the Telugu and Hindi ones are not yet reviewed.
+
+| Measure | Result |
+| --- | --- |
+| Answer accuracy | 59/60 (98.3%) |
+| Accuracy, en | 19/20 |
+| Accuracy, hi | 20/20 |
+| Accuracy, te | 20/20 |
+| Citation correctness | 60/60 (100.0%) |
+| Hallucinations | 0/60 (0.0%) |
+
+## 2026-12-30 00:23 UTC, ci set: PASS
+
+Command: `uv run python evals/run.py --subset ci`
+Answers: openai/gpt-oss-120b (router openai/gpt-oss-20b), no fallback. Judge: gemini-3.1-flash-lite.
+Model calls: 0 new, 33 replayed.
+Questions are synthetic; the Telugu and Hindi ones are not yet reviewed.
+
+| Measure | Result |
+| --- | --- |
+| Answer accuracy | 12/12 (100.0%) |
+| Accuracy, en | 4/4 |
+| Accuracy, hi | 4/4 |
+| Accuracy, te | 4/4 |
+| Citation correctness | 12/12 (100.0%) |
+| Hallucinations | 0/12 (0.0%) |
