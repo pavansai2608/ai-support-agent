@@ -73,7 +73,7 @@ def build_payments(settings: Settings) -> Razorpay | FakePayments | None:
 
 def build_whatsapp(settings: Settings) -> WhatsAppCloud | FakeWhatsApp | None:
     token = settings.whatsapp_access_token.get_secret_value()
-    if token:
+    if settings.whatsapp_enabled and token:
         return WhatsAppCloud(token, settings.integration_timeout_seconds)
     if settings.fake_whatsapp:
         logger.warning("FAKE_WHATSAPP is on: replies are logged, not sent")

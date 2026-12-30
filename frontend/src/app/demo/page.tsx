@@ -72,9 +72,8 @@ export default function Demo({
         <section className="md:col-span-2">
           <h2 className="text-[22px] font-[650]">Appointments</h2>
           <p className="mt-1 max-w-prose">
-            Book from the chat button, by phone or on WhatsApp. Arrive 10 minutes early. You can
-            cancel or move an appointment free up to 2 hours before. We accept cash, UPI and debit
-            cards.
+            Book from the chat button or by phone. Arrive 10 minutes early. You can cancel or move
+            an appointment free up to 2 hours before. We accept cash, UPI and debit cards.
           </p>
           <p className="mt-2 max-w-prose" lang="te">
             తెలుగులో కూడా అడగవచ్చు. <span lang="hi">हिन्दी में भी पूछ सकते हैं।</span>

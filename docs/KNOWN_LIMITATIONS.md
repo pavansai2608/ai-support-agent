@@ -34,9 +34,11 @@
   request rate is limited, per address and per business, and addresses are easy to change.
 - Behind a proxy that does not pass on the visitor's address, all widget visitors count as one.
 - One Razorpay account serves every business.
-- WhatsApp replies do not reach a phone. Incoming messages work, but Meta marks the account as
-  restricted until the business is verified, which needs a legal name, a website and business
-  documents, and refuses the reply (error 131005). Delivery failures that Meta reports are
+- WhatsApp is switched off (`WHATSAPP_ENABLED=false`), because this project has no registered
+  business to verify and replies do not reach a phone. Incoming messages worked, but Meta marks
+  the account as restricted until the business is verified, which needs a legal name, a website
+  and business documents, and refused the reply (error 131005, which Meta describes as a missing
+  permission). Whether verification alone would fix it is not known. Failures that Meta reports are
   written to the log. A Twilio trial does not get around this: on 2026-12-29 its webhook delivered
   two messages to a test server, but the server's own text (TwiML) never reached the phone, and
   Twilio's trial documentation allows only its ready-made templates. Twilio is not used here.
@@ -49,8 +51,10 @@
   say which voices speak Telugu or Hindi, so this is unchecked.
 - On a call, a long answer is cut to three sentences, and dates are read as written
   (29-12-2026). No payment link is sent: a ticket asks staff to send payment details.
-- WhatsApp answers text messages only; anything else gets a request to type the question. Only
-  replies are sent, never the first message, so no message templates are used.
+- The invented demo clinic's document still says it takes bookings on WhatsApp, so the assistant
+  may repeat that. It is part of the frozen evaluation set and is left unchanged.
+- When switched on, WhatsApp answers text messages only; anything else gets a request to type the
+  question. Only replies are sent, never the first message, so no message templates are used.
 - A WhatsApp message is marked as received before it is answered. If the backend stops in
   between, that message goes unanswered.
 - The chat widget's words in Telugu and Hindi have not been checked by a native speaker.

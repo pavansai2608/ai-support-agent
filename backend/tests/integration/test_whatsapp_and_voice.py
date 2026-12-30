@@ -90,6 +90,15 @@ def test_meta_can_verify_the_webhook_only_with_our_token(harness, outbox):
     assert verify("wrong").status_code == 403
 
 
+def test_whatsapp_refuses_everything_while_it_is_off(harness, outbox):
+    number = number_for(harness, harness.business("Sunrise Family Clinic"))
+    harness.services.whatsapp = None
+    query = {"hub.mode": "subscribe", "hub.verify_token": "verify-me", "hub.challenge": "1158"}
+    assert harness.client.get("/v1/webhooks/whatsapp", params=query).status_code == 403
+    assert deliver(harness, number, message()).status_code == 503
+    assert outbox.sent == []
+
+
 def test_the_verify_token_is_hidden_in_logs():
     line = 'GET /v1/webhooks/whatsapp?hub.verify_token=verify-me&hub.challenge=1 HTTP/1.1" 200'
     assert "verify-me" not in mask_log_line(line)

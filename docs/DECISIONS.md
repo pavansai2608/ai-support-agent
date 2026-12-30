@@ -110,6 +110,12 @@ Meta delivers again when a webhook is slow or fails, so the message id is stored
 answered at once and the reply is worked out afterwards. One sender's messages are answered one
 at a time.
 
+## WhatsApp is kept but switched off
+Receiving, checking and answering messages works, but Meta refused to deliver the reply and
+restricts the account until a registered business is verified, which this project does not have. A
+channel that never replies is worse than no channel, so `WHATSAPP_ENABLED` is false by default and
+a token alone does not turn it on. The code and its tests stay for a business that is verified.
+
 ## Voice is a custom LLM behind Vapi
 Vapi handles the call, speech recognition and the voice. For each turn it asks the same agents for
 text, so booking, guardrails and handoff behave as they do in chat. Only the caller's last words

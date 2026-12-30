@@ -68,6 +68,9 @@ class Settings(BaseSettings):
     # Local testing only: invent payment links that do not work.
     fake_payments: bool = False
     integration_timeout_seconds: float = 10.0
+    # Off by default, because Meta restricts accounts of unverified businesses. A token alone does
+    # not turn it on.
+    whatsapp_enabled: bool = False
     whatsapp_access_token: SecretStr = SecretStr("")
     whatsapp_app_secret: SecretStr = SecretStr("")  # signs incoming webhooks
     whatsapp_verify_token: SecretStr = SecretStr("")  # typed into Meta when adding the webhook

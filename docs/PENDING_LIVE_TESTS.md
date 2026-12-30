@@ -23,6 +23,9 @@ Done on 2026-12-28 with a test calendar:
 A booking made by chat returned a real test payment link on 2026-12-29.
 
 ## WhatsApp Cloud API
+Switched off since 2026-12-30: Meta restricts the account until a registered business is verified,
+and this project has none. The open items below wait for that and need `WHATSAPP_ENABLED=true`.
+
 - [x] In a Meta app, add WhatsApp and set `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_APP_SECRET`,
       `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEST_RECIPIENT` and `FAKE_WHATSAPP=false`.
 - [x] `uv run pytest -m e2e backend/tests/e2e/test_live_integrations.py -k whatsapp -rs` passed
