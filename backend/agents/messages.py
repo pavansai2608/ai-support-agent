@@ -45,8 +45,18 @@ REFUSAL = {
     "en": "I can't help with that. I can answer questions about this business.",
     "hi": "मैं इसमें मदद नहीं कर सकता। मैं इस व्यवसाय से जुड़े सवालों के जवाब दे सकता हूँ।",
     "hi-latin": "Main ismein madad nahi kar sakta. Is business ke baare mein poochiye.",
-    "te": "దీనిలో నేను సహాయం చేయలేను. ఈ వ్యాపారం గురించిన ప్రశ్నలకు సమాధానం ఇవ్వగలను.",
+    "te": "ఈ విషయంలో నేను సహాయం చేయలేను. ఈ వ్యాపారం గురించిన ప్రశ్నలకు సమాధానం ఇవ్వగలను.",
     "te-latin": "Deenilo nenu sahayam cheyalenu. Ee business gurinchi adagandi.",
+}
+
+LANGUAGES = {
+    "en": "Yes. You can use English, Hindi or Telugu, and I will reply in the same language.",
+    "hi": "जी हाँ। आप हिंदी, तेलुगु या अंग्रेज़ी में बात कर सकते हैं। मैं उसी भाषा में जवाब दूँगा।",
+    "hi-latin": "Ji haan. Aap Hindi, Telugu ya English mein baat kar sakte hain. "
+    "Main usi bhasha mein jawab doonga.",
+    "te": "అవును. మీరు తెలుగు, హిందీ లేదా ఇంగ్లీష్‌లో మాట్లాడవచ్చు. నేను అదే భాషలో సమాధానం ఇస్తాను.",
+    "te-latin": "Avunu. Meeru Telugu, Hindi leda English lo matladavachu. "
+    "Nenu ade bhashalo samadhanam istanu.",
 }
 
 
@@ -80,7 +90,7 @@ SLOT_TAKEN = {
     "hi": "{date} को वह समय खाली नहीं है। खाली समय: {slots}। आपको कौन सा चाहिए?",
     "hi-latin": "{date} ko woh time khali nahi hai. Khali samay: {slots}. Kaunsa chahiye?",
     "te": "{date} న ఆ సమయం ఖాళీగా లేదు. ఖాళీ సమయాలు: {slots}. మీకు ఏది కావాలి?",
-    "te-latin": "{date} na aa time khali ledu. Khali samayalu: {slots}. Meeku edi kavali?",
+    "te-latin": "{date} na aa time khaliga ledu. Khali samayalu: {slots}. Meeku edi kavali?",
 }
 
 NO_SLOTS = {
@@ -101,7 +111,7 @@ ASK_PHONE = {
 
 CONFIRM = {
     "en": "Please check: {service} on {date} at {time}, {price}. Reply yes to book it, or no.",
-    "hi": "कृपया जाँच लें: {service}, {date} को {time} बजे, {price}। बुक करने के लिए हाँ लिखें, या नहीं।",
+    "hi": "कृपया जाँच लें: {service}, {date} को {time}, {price}। बुक करने के लिए हाँ लिखें, या नहीं।",
     "hi-latin": "Check kar lijiye: {service}, {date} ko {time}, {price}. Book karne ke liye haan "
     "likhiye, ya nahi.",
     "te": "దయచేసి సరిచూడండి: {service}, {date} న {time}, {price}. బుక్ చేయడానికి అవును అని, "
@@ -112,7 +122,7 @@ CONFIRM = {
 
 BOOKED = {
     "en": "Booked: {service} on {date} at {time}. Your reference is {ref}.",
-    "hi": "बुक हो गया: {service}, {date} को {time} बजे। आपका रेफ़रेंस {ref} है।",
+    "hi": "बुक हो गया: {service}, {date} को {time}। आपका रेफ़रेंस {ref} है।",
     "hi-latin": "Book ho gaya: {service}, {date} ko {time}. Aapka reference {ref} hai.",
     "te": "బుక్ అయింది: {service}, {date} న {time}. మీ రిఫరెన్స్ {ref}.",
     "te-latin": "Book ayindi: {service}, {date} na {time}. Mee reference {ref}.",

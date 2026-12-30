@@ -1,4 +1,5 @@
-"""First step for every message: block obvious attacks, and note contact details."""
+"""First step for every message: block obvious attacks, answer "can I talk in Telugu?", and note
+contact details."""
 
 import re
 import uuid
@@ -7,8 +8,8 @@ from sqlalchemy import select
 
 from backend.agents.draft import load_draft, save_draft, yes_or_no
 from backend.agents.handoff import reference
-from backend.agents.language import Language, detect
-from backend.agents.messages import CONTACT_NOTED, fixed
+from backend.agents.language import Language, asks_to_use_a_language, detect
+from backend.agents.messages import CONTACT_NOTED, LANGUAGES, fixed
 from backend.agents.state import ChatState
 from backend.db.models import Ticket
 from backend.guardrails.injection import looks_like_injection
@@ -68,6 +69,15 @@ async def check_input(services: Services, state: ChatState) -> ChatState:
 
     if looks_like_injection(state["message"]):
         return {"route": "blocked", "language": detect(state["message"])}
+
+    if asked_in := asks_to_use_a_language(state["message"]):
+        return {
+            "route": "language",
+            "language": asked_in,
+            "reply": fixed(LANGUAGES, asked_in),
+            "answered": True,
+            "citations": [],
+        }
 
     contact = state.get("contact")
     ticket_id = await note_on_ticket(services, state) if contact else None

@@ -8,7 +8,7 @@ import pytest
 from qdrant_client.http.exceptions import ResponseHandlingException
 
 from backend.agents import graph, router
-from backend.agents.language import Language, detect
+from backend.agents.language import Language, asks_to_use_a_language, detect
 from backend.llm.client import LLMUnavailable
 
 
@@ -164,3 +164,42 @@ async def test_unanswered_question_goes_to_a_person(agents):
     agents.behaviour["faq"] = [{"reply": "?", "answered": False, "citations": []}]
     await graph.run_agents(make_services(), STATE)
     assert agents.ran == ["input_check", "route", "faq", "unanswered"]
+
+
+@pytest.mark.parametrize(
+    "text, key",
+    [
+        ("Can I talk in Hindi or Telugu?", "en"),
+        ("Can I speak in Telugu", "en"),
+        ("do you speak hindi?", "en"),
+        ("Can you please reply in Telugu?", "en"),
+        ("क्या मैं हिंदी में बात कर सकता हूँ?", "hi"),
+        ("हिन्दी में बात कर सकते हैं क्या?", "hi"),
+        ("kya main hindi mein baat kar sakta hoon?", "hi-latin"),
+        ("నేను తెలుగులో మాట్లాడవచ్చా?", "te"),
+        ("తెలుగులో మాట్లాడండి", "te"),
+        ("nenu telugu lo matladavacha?", "te-latin"),
+        ("telugulo matladandi", "te-latin"),
+    ],
+)
+def test_asking_to_use_a_language_is_recognised(text, key):
+    assert asks_to_use_a_language(text).key == key
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Does the doctor speak Telugu?",
+        "Can you tell me the fees in Hindi?",
+        "Can I talk in Telugu and what are your timings?",
+        "Do you have Telugu books?",
+        "क्या डॉक्टर हिंदी में बात करते हैं?",
+        "हिंदी में फीस बताइए",
+        "డాక్టర్ తెలుగులో మాట్లాడతారా?",
+        "తెలుగులో ఫీజు ఎంత చెప్పండి",
+        "doctor telugu lo matladatara?",
+        "Can I talk to a doctor?",
+    ],
+)
+def test_other_questions_that_mention_a_language_go_to_the_agents(text):
+    assert asks_to_use_a_language(text) is None
