@@ -7,7 +7,7 @@ and the agent answers customers in Telugu, Hindi or English, takes actions such 
 hands over to a person when it is unsure.
 
 **Status:** all eight phases are built. A business can add PDFs and web pages; customers get cited
-answers in Telugu, Hindi or English through a website chat widget, WhatsApp, voice or the API,
+answers in Telugu, Hindi or English through a website chat widget, voice or the API,
 book a time and get a payment link, or reach a person. Staff see conversations, tickets, cost and
 reply times on a dashboard.
 
@@ -15,10 +15,13 @@ Not finished:
 
 - The Telugu and Hindi evaluation questions and widget wording have not been checked by a native
   speaker.
-- Razorpay, WhatsApp and Vapi work only in part against the real services, and nothing has been
-  deployed. A test payment link was paid, but Razorpay's webhook never arrived. A WhatsApp
-  message from a phone reaches the app, but Meta refuses the reply until the business is
-  verified. One voice call, in English, worked.
+- WhatsApp is built and tested but switched off. On 2026-12-29 a message from a phone reached the
+  app and was answered, but Meta refused to deliver the reply (error 131005) and marks the account
+  as restricted until the business is verified. Verification needs documents of a registered
+  business, and this project does not have one. The code stays, behind `WHATSAPP_ENABLED`.
+- Razorpay and Vapi work only in part against the real services, and nothing has been deployed. A
+  test payment link was paid, but Razorpay's webhook never arrived. One voice call, in English,
+  worked.
 - Google Calendar and LangSmith work: a slot booked by chat showed as busy on the calendar, and
   a chat showed up as a trace with its phone number masked.
 
@@ -29,7 +32,7 @@ Not finished:
 ```mermaid
 flowchart LR
   W[Web widget] --> API
-  WA[WhatsApp] --> API
+  WA[WhatsApp, switched off] -.-> API
   V[Voice] --> API
   D[Admin dashboard] --> API
   API[FastAPI] --> G[Guardrails] --> S{Supervisor}
@@ -116,8 +119,9 @@ described in [docs/DESIGN.md](docs/DESIGN.md).
 
 The WhatsApp webhook is `/v1/webhooks/whatsapp`; Vapi's custom LLM URL is
 `/v1/voice/<business slug>`. Both need a public address and keys; the steps are in
-[pending live tests](docs/PENDING_LIVE_TESTS.md). Without a Meta account, set `FAKE_WHATSAPP=true`
-and replies are written to the log.
+[pending live tests](docs/PENDING_LIVE_TESTS.md). WhatsApp is off by default; to use it, set
+`WHATSAPP_ENABLED=true` and its keys. To try it without a Meta account, set only
+`FAKE_WHATSAPP=true`, and replies are written to the log.
 
 A web page is added with `POST /v1/documents/url` and `{"url": "https://..."}`. Interactive API
 documentation is at <http://localhost:8010/docs>.

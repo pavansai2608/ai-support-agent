@@ -4,8 +4,15 @@ import json
 import httpx
 import pytest
 
+from backend.api.main import build_whatsapp
 from backend.channels.voice import completion, spoken, stream
-from backend.integrations.whatsapp import WhatsAppCloud, WhatsAppError, valid_signature
+from backend.integrations.whatsapp import (
+    FakeWhatsApp,
+    WhatsAppCloud,
+    WhatsAppError,
+    valid_signature,
+)
+from backend.settings import Settings
 
 
 def test_spoken_reply_has_no_citations_links_or_markup():
@@ -31,6 +38,16 @@ def test_the_stream_is_openai_shaped_and_ends_with_done():
     assert first["choices"][0]["delta"] == {"role": "assistant", "content": "Hello"}
     assert last["choices"][0]["finish_reason"] == "stop"
     assert completion("Hello")["choices"][0]["message"]["content"] == "Hello"
+
+
+def test_a_whatsapp_token_alone_does_not_turn_whatsapp_on():
+    def built(**values):
+        settings = Settings(_env_file=None, whatsapp_access_token="t", **values)
+        return build_whatsapp(settings)
+
+    assert built(whatsapp_enabled=False, fake_whatsapp=False) is None
+    assert isinstance(built(whatsapp_enabled=False, fake_whatsapp=True), FakeWhatsApp)
+    assert isinstance(built(whatsapp_enabled=True, fake_whatsapp=True), WhatsAppCloud)
 
 
 def test_whatsapp_signature():

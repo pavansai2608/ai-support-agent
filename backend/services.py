@@ -26,5 +26,5 @@ class Services:
     tokenize: Callable[[str], list]
     calendar: GoogleCalendar | None = None  # off until a service account file is set
     payments: Razorpay | FakePayments | None = None  # off until test keys are set
-    whatsapp: WhatsAppCloud | FakeWhatsApp | None = None  # off until a token is set
+    whatsapp: WhatsAppCloud | FakeWhatsApp | None = None  # off until enabled, with a token
     tracer: TraceClient | None = None  # off until a LangSmith key is set

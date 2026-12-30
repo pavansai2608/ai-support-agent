@@ -101,3 +101,19 @@ Questions are synthetic; the Telugu and Hindi ones are not yet reviewed.
 | Accuracy, te | 4/4 |
 | Citation correctness | 12/12 (100.0%) |
 | Hallucinations | 0/12 (0.0%) |
+
+## 2026-12-30 12:56 UTC, ci set: PASS
+
+Command: `uv run python evals/run.py --subset ci`
+Answers: openai/gpt-oss-120b (router openai/gpt-oss-20b), no fallback. Judge: gemini-3.1-flash-lite.
+Model calls: 0 new, 33 replayed.
+Questions are synthetic; the Telugu and Hindi ones are not yet reviewed.
+
+| Measure | Result |
+| --- | --- |
+| Answer accuracy | 12/12 (100.0%) |
+| Accuracy, en | 4/4 |
+| Accuracy, hi | 4/4 |
+| Accuracy, te | 4/4 |
+| Citation correctness | 12/12 (100.0%) |
+| Hallucinations | 0/12 (0.0%) |

@@ -32,6 +32,7 @@ async def verify(request: Request, services: ServicesDep) -> Response:
     given = query.get("hub.verify_token", "")
     if (
         not expected
+        or services.whatsapp is None
         or query.get("hub.mode") != "subscribe"
         or not hmac.compare_digest(expected.encode(), given.encode())
     ):
